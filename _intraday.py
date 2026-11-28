@@ -144,8 +144,16 @@ def cycle(accounts, dry):
         rev = s.get("reviewed") or {}
         waiting = [p for p in pend if (p.get("state") or "waiting") == "waiting"]
         appr = [p for p in pend if p.get("state") == "approved"]
-        print("  waiting %d%s" % (len(waiting), "：" if waiting else ""))
+        # 2026-11-28（用户拍板）：队列按 |delta| 降序呈现，delta≥4 标【优先】。
+        # 此前按入队先后打印，快讯触发的低分票排在前、强票排在末尾；11-27 cna 大港股份
+        # delta4.4 排在 6 席最后，收盘前最后一轮没轮到它，全天零裁决、零成交。
+        waiting.sort(key=lambda p: -abs(p.get("delta") or 0))
+        _npri = sum(1 for p in waiting if abs(p.get("delta") or 0) >= 4)
+        print("  waiting %d%s%s" % (len(waiting),
+              ("（按|delta|降序，%d 条【优先】）" % _npri) if _npri else "（按|delta|降序）",
+              "：" if waiting else ""))
         for p in waiting:
+            _pri = "【优先】" if abs(p.get("delta") or 0) >= 4 else ""
             c = p.get("council") or {}
             last = rev.get((p.get("code") or "").lower())
             age = hours_since(last) if last else -1
@@ -153,8 +161,8 @@ def cycle(accounts, dry):
                        (("上次审 %.1fh前" % age) if age >= 1 else "从未评审")
             tr = _trend(p.get("code") or "")
             trs = ("｜20日%+.0f%%｜日%+.1f%%" % tr) if tr else "｜20日-"
-            print("   %-10s %-8s %s｜delta %s%s｜等 %sh｜初审 %s%s｜%s" % (
-                p.get("code"), (p.get("name") or "")[:8], p.get("direction"),
+            print("   %-10s %-8s %s%s｜delta %s%s｜等 %sh｜初审 %s%s｜%s" % (
+                p.get("code"), (p.get("name") or "")[:8], p.get("direction"), _pri,
                 ("%.1f" % (p.get("delta") or 0)), trs,
                 ("%.1f" % hours_since(p.get("queuedAt") or p.get("time"))),
                 c.get("verdict") or "无",
@@ -190,6 +198,40 @@ def cycle(accounts, dry):
     print("\n提示：评审结论写进 _reviews.json 后用 --review 一次批量写回，别逐条 curl。")
 
 
+def flush(accounts, rounds=2, gap=46):
+    """催成交：评审写回后立刻 GET /api/state，触发服务端 maybe_catchup。
+
+    为什么需要：
+      execute_approved() 只在交易时段内生效，且只被 scan() 与「任意一次 GET」调用。
+      --review 写回后若不再访问服务端，已批准的结论要等下一轮 scan（次日 9:40），
+      中间隔着收盘，8h/24h 保质期直接作废——11-27 cna 大港股份 delta4.4 就是这样
+      从 14:40 入队一路空转到收盘，全天零成交。
+    注意：
+      服务端节流是**全局** 45 秒（server._last_catchup 不分账户），多账户连查会被
+      挡掉后一个，所以留 gap 秒再重试一次；仍待成交通常是现金/只数/当日限买受限，
+      不是脚本失败。
+    """
+    for acc in accounts:
+        for i in range(rounds):
+            st, s = call("/api/state?account=%s" % acc)
+            if st != 200 or not isinstance(s, dict):
+                print("[%s] flush 取数失败 %s %s" % (acc, st, str(s)[:80]))
+                break
+            pend = [p for p in (s.get("pendingReview") or []) if (p.get("state") or "") == "approved"]
+            _td = datetime.date.today().strftime("%Y-%m-%d")
+            _n = len([t for t in (s.get("trades") or []) if (t.get("time") or "").startswith(_td)])
+            if not pend:
+                print("[%s] flush 完成：无待成交（当日累计成交 %d 笔）" % (acc, _n))
+                break
+            names = "、".join("%s(%s)" % (p.get("name"), p.get("direction")) for p in pend[:6])
+            if i == rounds - 1:
+                print("[%s] flush 后仍待成交 %d：%s（现金/只数/当日限买受限，非脚本失败）"
+                      % (acc, len(pend), names))
+                break
+            print("[%s] 待成交 %d，%ds 后重试：%s" % (acc, len(pend), gap, names))
+            time.sleep(gap)
+
+
 def review(path):
     items = json.load(open(path, encoding="utf-8"))
     if isinstance(items, dict):
@@ -218,9 +260,17 @@ def main():
     ap.add_argument("--accounts", default=",".join(ALL))
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--review", default=None)
+    ap.add_argument("--flush", action="store_true")
     args = ap.parse_args()
     if args.review:
         return review(args.review)
+    if args.flush:
+        accs = [a.strip() for a in args.accounts.split(",") if a.strip() in ALL]
+        if not accs:
+            print("账户名必须是 us / cn_conservative / cn_aggressive")
+            return 1
+        flush(accs)
+        return 0
     if args.cycle:
         accs = [a.strip() for a in args.accounts.split(",") if a.strip() in ALL]
         if not accs:

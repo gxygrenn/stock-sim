@@ -639,6 +639,18 @@ def execute(s, n, hits, score, apply_delta=True):
                 vs = (s.get("regime") or {}).get("vol") or {}
                 buy_pct = buy_pct * float(vs.get("scale", 1.0) or 1.0)
             budget = min(s["cash"] * buy_pct / 100.0, room, s["cash"] * 0.98)
+            # 2026-11-28（与 execute_approved 同步）：总仓位上限按档位裁剪预算，
+            # 防守档 regimePosCap、其余档 maxTotalPos。信号路径同样不允许「买后越线」，
+            # 但用裁剪而不是弃单——账上现金不该因为一笔单买不满就整批卡死。
+            pos_cap = float(cfg.get("maxTotalPos", 92) or 92)
+            if _regime_tier(s) == "defense":
+                pos_cap = min(pos_cap, float(cfg.get("regimePosCap", pos_cap) or pos_cap))
+            if cfg.get("useVolTarget"):
+                _vs = float(((s.get("regime") or {}).get("vol") or {}).get("scale", 1.0) or 1.0)
+                if _vs < 1.0:
+                    pos_cap = min(pos_cap, max(40.0, pos_cap * _vs))
+            pos_mv = sum(x["price"] * x["shares"] for x in s["holdings"] if x["shares"] > 0)
+            budget = min(budget, total * pos_cap / 100.0 - pos_mv)
             qty = int(budget / price) if price > 0 else 0
             qty = int(qty)          # 美股 1 股起
             if qty < 1:

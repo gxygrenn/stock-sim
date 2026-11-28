@@ -89,10 +89,15 @@ def _is_clear_sell(p):
     清仓口径（2026-11-13 R15）：forced=true 的浮亏强制复核终审 SELL，或 note 带
     【R15清仓腾位】标记的置换 SELL——这两类在执行端卖全量（见 execute_approved）。
     普通 sellPct 部分卖出不清仓、不释放席位，不算数。
+    例外（2026-11-28 R23）：note 带【R23减半】的 SELL 只卖一半（评审明确要求留半仓
+    观察），既不算清仓腾位，也不受 forced 清仓口径覆盖。
     """
     if ((p.get("review") or {}).get("verdict") or "").upper() != "SELL":
         return False
-    if p.get("forced") or "【R15清仓腾位" in ((p.get("review") or {}).get("note") or ""):
+    _note = (p.get("review") or {}).get("note") or ""
+    if "【R23减半" in _note:
+        return False
+    if p.get("forced") or "【R15清仓腾位" in _note:
         return True
     return False
 

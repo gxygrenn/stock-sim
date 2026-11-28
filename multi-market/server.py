@@ -623,12 +623,33 @@ def execute_approved(s):
                 continue
             if h:
                 room -= h["price"] * h["shares"]
-            budget = min(s["cash"] * cfg["buyPct"] / 100.0, room, s["cash"] * 0.98)
+            # 2026-11-28（R21 裁剪落地，用户拍板）：总仓位上限按档位取——防守档用
+            # regimePosCap，其余档位用 maxTotalPos。此前总仓位只由评审层 R21 按
+            # 「买后仓位」硬拦、执行端不管：us 11-28 仓位 68.9%、现金 31.1%，一笔
+            # 按现金两成的单买完必然 75% > 70%，六条 δ2.3~2.9 候选被同一个理由
+            # 全否、零成交，现金卡死。改为执行端按「总仓位剩余额度」裁剪预算：
+            # 能买就买小一点，而不是一笔都买不进；剩余额度低于最小下单额才弃单。
+            pos_cap = float(cfg.get("maxTotalPos", 92) or 92)
+            if sim_council._regime_tier(s) == "defense":
+                pos_cap = min(pos_cap, float(cfg.get("regimePosCap", pos_cap) or pos_cap))
+            # 与 _risk_check 的波动率上限口径对齐：高波动档只会把上限压得更低，
+            # 不在这里同步就会「评审按 A 算额度、风控按 B 判越线」两套尺子。
+            if cfg.get("useVolTarget"):
+                _vs = float(((s.get("regime") or {}).get("vol") or {}).get("scale", 1.0) or 1.0)
+                if _vs < 1.0:
+                    pos_cap = min(pos_cap, max(40.0, pos_cap * _vs))
+            pos_mv = sum(x["price"] * x["shares"] for x in s["holdings"] if x["shares"] > 0)
+            headroom = total * pos_cap / 100.0 - pos_mv
+            budget = min(s["cash"] * cfg["buyPct"] / 100.0, room, headroom, s["cash"] * 0.98)
             # 2026-10-15 教训：资金不足最小下单金额时明确弃单停买，而不是零股塞单
             min_amt = float(cfg.get("minBuyAmount", 0) or 0)
             if min_amt > 0 and budget < min_amt:
                 s.setdefault("reviewed", {})[ckey] = now_str()
-                drop(p, "资金不足最小下单金额 %.0f，停买保留弹药" % min_amt)
+                if headroom < min_amt:
+                    drop(p, "总仓位剩余额度 %.0f 低于最小下单 %.0f（上限 %.0f%%），停买"
+                         % (max(headroom, 0.0), min_amt, pos_cap))
+                else:
+                    drop(p, "资金不足最小下单金额 %.0f，停买保留弹药" % min_amt)
                 continue
             qty = int(budget / price)
             if qty < 1:
@@ -650,7 +671,16 @@ def execute_approved(s):
             # 实证：cnc 三一重工 11-13 卖 100/326 股，余 226 股仍 -6.24%，席位未腾，
             # 东方环宇同日 14:32 再被满席否决；cna 大洋电机两轮共卖 700 股，
             # 余 244 股仍 -12.77%。普通 LLM SELL 仍按 sellPct 部分卖出。
-            if _is_clear_sell(p):
+            # 2026-11-28（R23 减半落地，用户拍板）：note 带【R23减半】的 SELL 卖一半，
+            # 优先于 forced 清仓口径。此前 cnc 迈瑞（81 股，累 -2.79%）note 明确写
+            # 「先减半仓观察」，但该票是 forced 强制复核项，执行端按 R15 一律卖全量，
+            # 卖后 +2.77%（少赚约 397 元）——评审说减半、执行做清仓，两个口径打架。
+            # 半仓不走 100 股整手向上取整，也不走 sell_floor 凑整清残股（那会把
+            # 小额持仓又变回清仓），奇数股向下取整、至少 1 股。
+            r23_half = "【R23减半" in ((rev.get("note") or ""))
+            if r23_half:
+                qty = max(1, int(h["shares"]) // 2)
+            elif _is_clear_sell(p):
                 qty = h["shares"]
             else:
                 qty = max(100, int(h["shares"] * cfg["sellPct"] / 100.0 // 100) * 100)
