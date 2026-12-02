@@ -486,6 +486,10 @@ def enqueue_review_candidates(s, fresh):
             limit = int(cfg.get("recheckMaxPerScan", 2) or 2)
         except Exception:
             limit = 2
+        def in_queue(k):
+            # 队列里的 code 保持原大小写（美股 usIBM），名单键统一小写，必须降级比较
+            return any((p.get("code") or "").lower() == k for p in pend)
+
         added = 0
         for key in sorted(list(rc.keys()), key=lambda k: (rc[k] or {}).get("at") or ""):
             rec = rc.get(key) or {}
@@ -503,10 +507,10 @@ def enqueue_review_candidates(s, fresh):
             if item is None:
                 rc.pop(key, None)          # 已出池，承诺失效
                 continue
-            if key in queued or recently(key):
+            if in_queue(key) or recently(key):
                 continue                   # 已入队/冷却中：留到下轮
             enqueue(item, "买入", 0, "承诺复核: " + (rec.get("cond") or "")[:30], force=True)
-            if key in queued:
+            if in_queue(key):
                 rc.pop(key, None)
                 added += 1
         if added:
