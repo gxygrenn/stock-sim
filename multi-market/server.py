@@ -523,6 +523,63 @@ def in_trading_hours(now=None):
 
 
 
+def headroom_room(total, pos_cap, pos_mv, cfg):
+    """总仓位剩余额度（已乘缓冲系数 headroomBuffer，默认 0.8）。
+
+    2026-12-02（A1，用户拍板）：单笔买入额 = min(现金×buyPct, 单票额度,
+    总仓位剩余额度×0.8, 现金×98%)。0.8 是留给后续候选与价格波动的缓冲——
+    此前执行端直接吃满剩余额度，账户被顶死在档位上限，下一笔连最小下单额
+    都不剩（11-25 cna 核电 δ3.9、11-26 cna 美的/石头 均因此零成交）。
+    回退：/api/config 推 {"config":{"headroomBuffer":1.0}}（等价于旧行为）。
+    """
+    cfg = cfg or {}
+    try:
+        buf = float(cfg.get("headroomBuffer", 0.8))
+    except Exception:
+        buf = 0.8
+    buf = min(max(buf, 0.0), 1.0)
+    try:
+        room = float(total) * float(pos_cap) / 100.0 - float(pos_mv)
+    except Exception:
+        return 0.0
+    room = max(room, 0.0)
+    eff = room * buf
+    # 缓冲后的额度若跌破最小下单额、而原始剩余额度还够一手，就按原始额度买：
+    # 「留缓冲」不该把最后一笔也砍掉（剩余 1,100、最小下单 1,000 时，
+    # 1,100×0.8=880 会把 11 股变成 0 股，反而退回「整批买不进」的老问题）。
+    try:
+        min_amt = float((cfg or {}).get("minBuyAmount", 0) or 0)
+    except Exception:
+        min_amt = 0.0
+    if min_amt > 0 and eff < min_amt <= room:
+        eff = room
+    return eff
+
+
+# 2026-12-02（A2，用户拍板）：note 里的「待…再复核」承诺要能被兑现。
+# 之前是空头支票——11-30 cnc 杭州解百 11:01 写「待回撤或放量再复核」，
+# 13:06 量比升到 1.24 仍未获重评，当日收 +6.19%（cna 同票买入 +2.02%）。
+# 现在 HOLD 且 note 含复核承诺时登记到 s["recheck"]，下一轮 scan 由
+# sim_engine.enqueue_review_candidates() 强行入队（不看 delta 门槛），
+# 一次性、有时限（recheckMaxH 默认 6h）、每轮最多 recheckMaxPerScan 条。
+RECHECK_PAT = re.compile(r"(再复核|重新评审|下轮复核|下一轮复核|待[^。；\n]{0,10}复核)")
+
+
+def register_recheck(s, code, name, note):
+    """评审 note 里出现「待…再复核」类承诺时登记复核名单；返回是否登记。"""
+    if not s or not code or not note:
+        return False
+    if not RECHECK_PAT.search(note or ""):
+        return False
+    book = s.setdefault("recheck", {})
+    key = code.lower()
+    book[key] = {"name": name, "at": now_str(), "cond": (note or "")[:60]}
+    if len(book) > 12:                      # 防脏数据无限累积，保留最近 12 条
+        for k in sorted(book, key=lambda x: book[x].get("at") or "")[:-12]:
+            book.pop(k, None)
+    return True
+
+
 def execute_approved(s):
     """把 LLM 专家团「已批准」的候选落地成成交（评审与执行解耦的核心）。
 
@@ -639,15 +696,18 @@ def execute_approved(s):
                 if _vs < 1.0:
                     pos_cap = min(pos_cap, max(40.0, pos_cap * _vs))
             pos_mv = sum(x["price"] * x["shares"] for x in s["holdings"] if x["shares"] > 0)
-            headroom = total * pos_cap / 100.0 - pos_mv
+            # 2026-12-02（A1）：剩余额度乘 0.8 缓冲再裁剪预算，避免一笔吃满档位后
+            # 后续候选连最小下单额都不剩（见 headroom_room 注释）。
+            headroom = headroom_room(total, pos_cap, pos_mv, cfg)
             budget = min(s["cash"] * cfg["buyPct"] / 100.0, room, headroom, s["cash"] * 0.98)
             # 2026-10-15 教训：资金不足最小下单金额时明确弃单停买，而不是零股塞单
             min_amt = float(cfg.get("minBuyAmount", 0) or 0)
             if min_amt > 0 and budget < min_amt:
                 s.setdefault("reviewed", {})[ckey] = now_str()
                 if headroom < min_amt:
-                    drop(p, "总仓位剩余额度 %.0f 低于最小下单 %.0f（上限 %.0f%%），停买"
-                         % (max(headroom, 0.0), min_amt, pos_cap))
+                    drop(p, "总仓位剩余额度 %.0f（含 %.1f 缓冲）低于最小下单 %.0f（上限 %.0f%%），停买"
+                         % (headroom, float(cfg.get("headroomBuffer", 0.8) or 0.8),
+                            min_amt, pos_cap))
                 else:
                     drop(p, "资金不足最小下单金额 %.0f，停买保留弹药" % min_amt)
                 continue

@@ -28,6 +28,10 @@ import urllib.request
 BASE = "https://stock-sim-us.app.workbuddy.host"
 SHARECODE = "6R7GBTHXQI"  # 2026-11-12 平台改版：所有请求必须带 sharecode，否则网关 403
 
+# A3 留痕（2026-12-02）：build() 顺带收集当日成交与总资产，供跨账户同标的检查
+TODAY_TRADES = {}
+TOTALS = {}
+
 
 def _url(path):
     return BASE + path + ("&" if "?" in path else "?") + "sharecode=" + SHARECODE
@@ -104,6 +108,9 @@ def build(acc, label, day):
     lines.append("## %s（%s）" % (acc, label))
     # 当日成交
     trades = facts.get("trades") or []
+    # A3 留痕（2026-12-02）：把当日成交与总资产收集起来，供跨账户同标的检查
+    TODAY_TRADES[acc] = trades
+    TOTALS[acc] = total
     today_pnl = a.get("todayPnl")
     if today_pnl is None:
         if trades:
@@ -264,6 +271,50 @@ def build(acc, label, day):
     return "\n".join(lines)
 
 
+def cross_account_section():
+    """A3 跨账户同标的当日动作留痕（2026-12-02，用户拍板「先做留痕版」）。
+
+    单户视角看不出组合层问题：12-02 10:56 cna 止盈山西汾酒 20 股 @140.44，
+    10:58 cnc 以 139.94 建仓 50 股；09:39 两户同价 36.02 合计买中航光电 474 股
+    （17,073 元 = 两户合计资产 9.5%）。两条各自符合账户规则，但组合层面一买一卖、
+    或把同一票押到近一成资产，此前无人记录。这里只做留痕与提示，不阻拦任何成交。
+    """
+    agg = {}
+    for acc, trades in TODAY_TRADES.items():
+        for t in trades:
+            code = (t.get("code") or "").lower()
+            if not code:
+                continue
+            rec = agg.setdefault(code, {"name": t.get("name") or code, "rows": []})
+            side = t.get("side") or t.get("direction") or "?"
+            amt = t.get("amount") or (t.get("price") or 0) * (t.get("shares") or 0) or 0
+            rec["rows"].append((acc, side, amt, t.get("time") or t.get("date") or "",
+                                t.get("price")))
+    multi = {c: r for c, r in agg.items() if len({x[0] for x in r["rows"]}) >= 2}
+    lines = ["## 跨账户同标的当日动作（A3 留痕）"]
+    if not multi:
+        lines.append("- 今日无跨账户重叠标的。")
+        return "\n".join(lines)
+    pool_total = sum(TOTALS.values()) or 0
+    for code, rec in multi.items():
+        parts, sides, amt_sum, cross = [], set(), 0.0, False
+        for acc, side, amt, ts, px in sorted(rec["rows"], key=lambda x: x[3]):
+            parts.append("%s %s %s @%s（%s）" % (acc.replace("cn_conservative", "cnc")
+                                                 .replace("cn_aggressive", "cna"),
+                                                 side, num(amt, 0), num(px, 2), ts[-8:]))
+            sides.add(side)
+            amt_sum += amt
+        cross = len(sides) >= 2
+        # 分母只算参与该标的的账户，避免拿三户合计去稀释跨市场口径
+        denom = sum(TOTALS.get(a, 0) for a in {x[0] for x in rec["rows"]}) or pool_total
+        share = (amt_sum / denom * 100) if denom else 0
+        flag = "⚠ 反向" if cross else "同向"
+        lines.append("- %s %s：%s｜%s，合计 %s 元（两户合计资产 %s%%）" % (
+            rec["name"], code, "；".join(parts), flag, num(amt_sum, 0), num(share, 1)))
+    lines.append("  > 留痕口径：反向或合计 >5% 的条目，复盘正文须解释「为什么两户做相反/同向」。")
+    return "\n".join(lines)
+
+
 def push_reviews(path):
     """批量写回三账户复盘：省掉 3 次 POST。"""
     items = json.load(open(path, encoding="utf-8"))
@@ -323,6 +374,8 @@ def main():
             blocks.append("## %s（%s）\n- 取数失败：%s" % (acc, label, e))
 
     text = "\n\n".join(hdr + [""] + blocks) + "\n"
+    if not args.account:
+        text = text.rstrip("\n") + "\n\n" + cross_account_section() + "\n"
     out = os.path.join(LOGDIR, "%s-复盘事实包.md" % args.date)
     with open(out, "w", encoding="utf-8") as f:
         f.write(text)

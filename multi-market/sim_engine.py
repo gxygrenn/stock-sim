@@ -382,7 +382,7 @@ def enqueue_review_candidates(s, fresh):
         except Exception:
             return False
 
-    def enqueue(item, direction, score, reason, is_news=False):
+    def enqueue(item, direction, score, reason, is_news=False, force=False):
         code = item["code"]
         if code in queued or recently(code):
             return
@@ -418,8 +418,8 @@ def enqueue_review_candidates(s, fresh):
             # 大盘择时：防守档上浮买入信号分下限，减少弱市里的低质候选进评审
             if _regime_tier(s) == "defense":
                 floor += int(cfg.get("regimeBuyFloor", 0))
-            if int(sig.get("delta", 0) or 0) < floor:
-                return   # 信号分低于买入下限，不入队（同 execute 的买入门槛）
+            if int(sig.get("delta", 0) or 0) < floor and not force:
+                return   # 信号分低于买入下限，不入队（同 execute 的买入门槛）；承诺复核除外
             # 2026-11-13：当日限买已用的票不再入队——入队必被执行侧拦截，评审只是
             # 空转（11-06 us 30 条评审 11 条结论是「限买已用」），还把操作限制混进
             # HOLD 污染误杀归因。卖出/强制复核候选不受此条影响。
@@ -452,6 +452,7 @@ def enqueue_review_candidates(s, fresh):
         queued.add(code)
 
     by_name = {p["name"]: p for p in s["pool"]}
+    by_code = {(p.get("code") or "").lower(): p for p in s["pool"]}
     for n in fresh:
         if n.get("action") != "待执行":
             continue
@@ -468,6 +469,49 @@ def enqueue_review_candidates(s, fresh):
             direction = "买入" if d0 > 0 else "卖出"
             enqueue(item, direction, d0,
                     "综合信号: " + " ".join(sig.get("notes", [])[:2])[:24])
+
+    # ---- 2026-12-02（A2，用户拍板）：兑现 note 里的「待…再复核」承诺 ----
+    # 登记发生在 /api/review_done（server.register_recheck）：HOLD 且 note 含
+    # 「待回撤/放量…再复核」类表述时写入 s["recheck"]。这里负责把它变成真的入队——
+    # 不看 delta 门槛（评审自己说要再看一次的票，本来就不是强信号票），但受四条约束：
+    #   ① 一次性：入队成功即从名单移除，不会反复刷队列；
+    #   ② 有时限：超过 recheckMaxH（默认 6h）作废，避免用隔夜承诺占坑；
+    #   ③ 有配额：每轮最多 recheckMaxPerScan（默认 2）条，且队列满 6 席不挤占；
+    #   ④ 冷却：60 分钟评审冷却未过就顺延到下一轮。
+    # 只影响「要不要送去评审」，不自动下单，终审权仍在 LLM 专家团。
+    rc = s.get("recheck") or {}
+    if rc:
+        max_h = float(cfg.get("recheckMaxH", 6) or 6)
+        try:
+            limit = int(cfg.get("recheckMaxPerScan", 2) or 2)
+        except Exception:
+            limit = 2
+        added = 0
+        for key in sorted(list(rc.keys()), key=lambda k: (rc[k] or {}).get("at") or ""):
+            rec = rc.get(key) or {}
+            try:
+                age_h = (datetime.now() - datetime.strptime(
+                    rec.get("at") or "", "%Y-%m-%d %H:%M:%S")).total_seconds() / 3600.0
+            except Exception:
+                age_h = max_h + 1.0
+            if age_h > max_h:
+                rc.pop(key, None)
+                continue
+            if added >= limit or len(pend) >= 6:
+                break
+            item = by_code.get(key)
+            if item is None:
+                rc.pop(key, None)          # 已出池，承诺失效
+                continue
+            if key in queued or recently(key):
+                continue                   # 已入队/冷却中：留到下轮
+            enqueue(item, "买入", 0, "承诺复核: " + (rec.get("cond") or "")[:30], force=True)
+            if key in queued:
+                rc.pop(key, None)
+                added += 1
+        if added:
+            log("承诺复核入队 %d 条（%s）" % (added, ",".join(
+                [p["name"] for p in pend if (p.get("reason") or "").startswith("承诺复核")][:3])))
 
     # ---- 2026-10-15 教训（国轩/万科/AMD）：浮亏持仓长期失血却无任何动作——
     #      止损线太远时中间地带无人管。浮亏触及 reReviewPct 时主动入队一个
@@ -650,7 +694,9 @@ def execute(s, n, hits, score, apply_delta=True):
                 if _vs < 1.0:
                     pos_cap = min(pos_cap, max(40.0, pos_cap * _vs))
             pos_mv = sum(x["price"] * x["shares"] for x in s["holdings"] if x["shares"] > 0)
-            budget = min(budget, total * pos_cap / 100.0 - pos_mv)
+            # 2026-12-02（A1）：与 execute_approved 同口径——剩余额度乘缓冲系数再裁剪，
+            # 不再一笔吃满档位（见 server.headroom_room 注释）。
+            budget = min(budget, server.headroom_room(total, pos_cap, pos_mv, cfg))
             qty = int(budget / price) if price > 0 else 0
             qty = int(qty)          # 美股 1 股起
             if qty < 1:

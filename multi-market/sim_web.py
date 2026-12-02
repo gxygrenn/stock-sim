@@ -141,6 +141,11 @@ class Handler(BaseHTTPRequestHandler):
                             break
                     reviewed_at = now_str()
                     s.setdefault("reviewed", {})[code] = reviewed_at
+                    # 2026-12-02（A2）：HOLD 且 note 写了「待…再复核」→ 登记复核名单，
+                    # 下一轮 scan 会强行入队（见 server.register_recheck 与
+                    # sim_engine.enqueue_review_candidates 的 commitments 段）。
+                    if verdict not in ("BUY", "SELL"):
+                        server.register_recheck(s, code, (hit or {}).get("name"), note)
                     if hit is None:
                         log("专家团评审 %s -> %s（%s；队列中已无此候选，多已 TTL 过期）"
                             % (code, verdict or "?", note[:40]))
