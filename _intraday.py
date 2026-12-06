@@ -167,6 +167,10 @@ def cycle(accounts, dry):
                 ("%.1f" % hours_since(p.get("queuedAt") or p.get("time"))),
                 c.get("verdict") or "无",
                 ("（%s）" % c.get("veto")) if c.get("veto") else "", cooldown))
+            # 2026-12-05（A4）：满席「僵尸仓」腾位复核——服务端按 权重>20% + 近5日零成交 送审，
+            # 评审须按 R31 给出「清仓腾位」或「豁免 HOLD + 下一轮阈值」，不得只写观察档。
+            if p.get("zombie"):
+                print("     └【满席腾位】%s（R31 依据：%s）" % (p.get("name"), p.get("reason") or ""))
         if appr:
             print("  approved 待成交 %d：%s" % (len(appr), "、".join(
                 "%s(等%.1fh)" % (p.get("name"), hours_since(p.get("reviewedAt") or p.get("time")))

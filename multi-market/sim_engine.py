@@ -593,6 +593,106 @@ def enqueue_review_candidates(s, fresh):
             rr_pnl[code.lower()] = round(pnl, 2)
             log("浮亏强制复核入队 %s（现亏%.1f%%）" % (h.get("name"), pnl))
 
+    # ---- 2026-12-05（A4，用户拍板 4a）：满席「僵尸仓」腾位复核 ----
+    # 死锁形态：账户满席（shares>0 的持仓数 >= maxHold）+ 队列里有买入候选在等席位，
+    # 而 swapGate 必须先有一张「已批且将清仓的 SELL」才放行买入——没有任何持仓被
+    # 送去评审，就永远等不到那张 SELL，账户连续多日零换手
+    # （12-01~12-04 us 连续 4 个交易日零成交，IBM 12-02 被否后 +10.7%）。
+    # 本段只负责「把符合条件的持仓送进评审队列」，**不自动下单、终审权仍在 LLM 专家团**：
+    #   ① 满席：shares>0 的持仓数 >= maxHold；
+    #   ② 有需求：队列里存在 state=waiting 且 direction=买入 的候选；
+    #   ③ 目标持仓：权重 > zombiePosPct（默认 20）且最近 zombieIdleDays（默认 5）个自然日内
+    #      该 code 无任何成交（零换手，排除刚建仓/刚加仓的票）；
+    #   ④ 冷却与配额：同一持仓 zombieGapH（默认 24h）内不重复入队；每轮最多
+    #      zombieMaxPerScan（默认 1）条；60 分钟评审冷却未过不重复送评。
+    # 回退：/api/config 推 {"config":{"useZombieSeat":false}}（等价于旧行为）。
+    # 不改动 maxHold、maxPosPct、trimPct、买入比例、止损线、TTL 等任何既有参数。
+    if cfg.get("useZombieSeat", True):
+        try:
+            z_pos = float(cfg.get("zombiePosPct", 20) or 20)
+            z_idle = int(cfg.get("zombieIdleDays", 5) or 5)
+            z_gap = float(cfg.get("zombieGapH", 24) or 24) * 3600.0
+            z_max = int(cfg.get("zombieMaxPerScan", 1) or 1)
+        except Exception:
+            z_pos, z_idle, z_gap, z_max = 20.0, 5, 24 * 3600.0, 1
+        z_holds = [h for h in (s.get("holdings") or []) if (h.get("shares") or 0) > 0]
+        z_maxhold = int(cfg.get("maxHold", 8) or 8)
+        z_demand = any((p.get("state") or "waiting") == "waiting" and p.get("direction") == "买入"
+                       for p in pend)
+        if len(z_holds) >= z_maxhold and z_demand:
+            z_total = float(s.get("cash") or 0) + sum(
+                (h.get("price") or 0) * (h.get("shares") or 0) for h in z_holds)
+            z_book = s.setdefault("zombieReviewed", {})
+            z_added = 0
+            for h in sorted(z_holds,
+                            key=lambda x: -((x.get("price") or 0) * (x.get("shares") or 0))):
+                if z_added >= z_max:
+                    break
+                code = h.get("code") or ""
+                if not code or code in queued or recently(code):
+                    continue
+                mv = (h.get("price") or 0) * (h.get("shares") or 0)
+                if z_total <= 0 or mv / z_total * 100.0 <= z_pos:
+                    continue
+                ts = z_book.get(code.lower())
+                if ts:
+                    try:
+                        if (datetime.now() - datetime.strptime(
+                                ts, "%Y-%m-%d %H:%M:%S")).total_seconds() < z_gap:
+                            continue
+                    except Exception:
+                        pass
+                idle = True
+                for t in (s.get("trades") or []):
+                    if (t.get("code") or "").lower() != code.lower():
+                        continue
+                    try:
+                        age = (datetime.now() - datetime.strptime(
+                            t.get("time") or "", "%Y-%m-%d %H:%M:%S")).total_seconds()
+                    except Exception:
+                        continue
+                    if age <= z_idle * 86400.0:
+                        idle = False
+                        break
+                if not idle:
+                    continue
+                if len(pend) >= 6:
+                    evictable = [p for p in pend
+                                 if not p.get("forced") and p.get("state") == "waiting"]
+                    if not evictable:
+                        break
+                    victim = min(evictable,
+                                 key=lambda p: (p.get("score") or 0, p.get("queuedAt") or ""))
+                    pend.remove(victim)
+                    queued.discard(victim.get("code"))
+                    log("满席腾位挤占队列：移除低分候选 %s（score %s）"
+                        % (victim.get("name"), victim.get("score")))
+                entry = {"code": code, "name": h.get("name") or code, "direction": "卖出",
+                         "score": 0, "delta": 0,
+                         "reason": "满席腾位: 权重%.1f%% 近%d日零成交" % (mv / z_total * 100.0, z_idle),
+                         "time": now_str(), "queuedAt": now_str(),
+                         "px": round(h.get("price") or 0, 3), "state": "waiting",
+                         "forced": True, "zombie": True}
+                try:
+                    item = next((p for p in s["pool"] if p["code"] == code), None)
+                    if item:
+                        prev = server.run_council(s, item, code, news_score=0,
+                                           record=True, session="满席腾位初审",
+                                           advisory=True, price_hint=entry["px"])
+                        entry["council"] = {"verdict": prev["verdict"], "score": prev["score"],
+                                            "agree": prev["agree"], "oppose": prev["oppose"],
+                                            "abstain": prev["abstain"], "veto": prev["veto"],
+                                            "notes": ["%s:%s" % (v["role"], v["stance"])
+                                                      for v in prev["votes"]]}
+                except Exception as exc:
+                    log("满席腾位初审异常 %s: %s" % (h.get("name"), exc))
+                pend.append(entry)
+                queued.add(code)
+                z_book[code.lower()] = now_str()
+                z_added += 1
+                log("满席腾位复核入队 %s（权重%.1f%%，近%d日零成交）"
+                    % (h.get("name"), mv / z_total * 100.0, z_idle))
+
 
 
 def execute(s, n, hits, score, apply_delta=True):
