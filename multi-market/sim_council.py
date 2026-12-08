@@ -91,13 +91,17 @@ def _is_clear_sell(p):
     普通 sellPct 部分卖出不清仓、不释放席位，不算数。
     例外（2026-11-28 R23）：note 带【R23减半】的 SELL 只卖一半（评审明确要求留半仓
     观察），既不算清仓腾位，也不受 forced 清仓口径覆盖。
+    2026-12-08：优先读结构化 review.qtyMode（half/partial/clear），note 标记退化为兜底
+    ——过去「减半」只靠 note 字符串识别，11-27 cnc 迈瑞因此被整仓清掉。
     """
-    if ((p.get("review") or {}).get("verdict") or "").upper() != "SELL":
+    rev = p.get("review") or {}
+    if (rev.get("verdict") or "").upper() != "SELL":
         return False
-    _note = (p.get("review") or {}).get("note") or ""
-    if "【R23减半" in _note:
+    _note = rev.get("note") or ""
+    _mode = (rev.get("qtyMode") or "").strip().lower()
+    if _mode == "half" or "【R23减半" in _note:
         return False
-    if p.get("forced") or "【R15清仓腾位" in _note:
+    if _mode == "clear" or p.get("forced") or "【R15清仓腾位" in _note:
         return True
     return False
 

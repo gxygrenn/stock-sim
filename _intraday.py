@@ -14,9 +14,20 @@
   python _intraday.py --review _reviews.json       # 批量写回评审结论
   python _intraday.py --cycle --dry-run            # 只看不写（不调 refresh/scan）
 
-_reviews.json 格式:
+_reviews.json 格式（2026-12-08 起结构化；服务端有落库前护栏，缺字段会被拒收）:
   [{"account":"us","code":"usPLTR","verdict":"HOLD","confidence":60,"note":"..."},
-   {"account":"cn_aggressive","code":"sz000002","verdict":"SELL","confidence":72,"note":"..."}]
+   {"account":"cn_aggressive","code":"sz000002","verdict":"SELL","confidence":72,
+    "action":"reduce","qtyMode":"half","ruleSet":"R-set-v32",
+    "metrics":{"delta":1.2,"r1":["多头排列"],"r1Count":1,"volRatio":0.8,"ret20":-3.1,"pct":-1.2},
+    "note":"R23 提前减半…【R23减半:累-3.1%/日-1.2%/delta1.2/分量1】"}]
+
+  字段约定：
+    action      八态 buy/add/hold/watch/reduce/sell/avoid/alert（缺省按 verdict 推导）
+    ruleSet     评审规则集版本，固定填 "R-set-v32"（改 R 口径必须升版）
+    metrics     delta 必填（执行类）；r1 只能填六项封闭清单里的分量名
+    qtyMode     卖出/减仓必填 half/partial/clear（half=只卖一半，不腾席位）
+    weightBase  note 里出现仓位/权重百分比时必填（写清分母口径，R30）
+    rebuy       回买/回补类必填 {sellPrice, price}（R32 同屏留证）
 """
 import argparse
 import datetime
@@ -237,21 +248,76 @@ def flush(accounts, rounds=2, gap=46):
 
 
 def review(path):
+    """批量写回评审结论。
+
+    2026-12-08：结论已结构化（八态 action + metrics + qtyMode + ruleSet…），
+    服务端有落库前确定性护栏——执行类结论缺必填字段会**拒收且不写冷却**。
+    这里在 POST 前先本地跑同一套校验（sim_review.validate_review），把违规挡在
+    本地、打印违规码，避免「白跑一轮 + 候选被服务端拒收」。
+    """
     items = json.load(open(path, encoding="utf-8"))
     if isinstance(items, dict):
         items = [items]
+    try:
+        import os
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "multi-market"))
+        import server as _srv
+        _R = _srv.sim_review
+    except Exception as exc:                       # 本地校验不可用 → 交给服务端
+        _R = None
+        print("  （本地预校验不可用：%s，直接写回）" % exc)
     ok = bad = 0
+    _delta_cache = {}
+
+    def _fill_delta(acc, it):
+        """评审没写 metrics.delta 时，从队列条目补（服务端也会补，这里只是让本地预校验一致）。"""
+        m = it.get("metrics")
+        if isinstance(m, dict) and m.get("delta") is not None:
+            return it
+        if acc not in _delta_cache:
+            st, s = call("/api/state?account=%s" % acc)
+            pend = (s or {}).get("pendingReview") if isinstance(s, dict) else None
+            _delta_cache[acc] = {(p.get("code") or "").lower(): p.get("delta")
+                                 for p in (pend or [])}
+        d = (_delta_cache.get(acc) or {}).get((it.get("code") or "").lower())
+        if d is None:
+            return it
+        it = dict(it)
+        it["metrics"] = dict(m or {}, delta=d)
+        return it
+
     for it in items:
         acc = it.get("account")
         if acc not in ALL:
             print("  跳过：account=%s 不是全名" % acc)
             bad += 1
             continue
-        body = {k: it.get(k) for k in ("code", "verdict", "confidence", "note") if it.get(k) is not None}
+        if _R is not None:
+            it = _fill_delta(acc, it)
+            rv = _R.validate_review(it, {"reviewStrict": True, "ruleSetVersion": _R.RULE_SET_VERSION})
+            if _R.should_reject(rv, {"reviewStrict": True}):
+                print("  本地拒收 %-10s %s：%s" % (
+                    it.get("code"), it.get("verdict"),
+                    "；".join("%s(%s)" % (v["code"], v["msg"]) for v in rv["violations"])[:200]))
+                bad += 1
+                continue
+            if rv["warnings"]:
+                print("  ⚠ %-10s 警告：%s" % (
+                    it.get("code"),
+                    "；".join(w["code"] for w in rv["warnings"])[:120]))
+        body = {k: it.get(k) for k in (
+            "code", "verdict", "confidence", "note", "action", "ruleSet", "metrics",
+            "qtyMode", "seatEffect", "veto", "exempt", "weightBase", "rebuy",
+            "pricePlan", "sellReason") if it.get(k) is not None}
         st, resp = call("/api/review_done?account=%s" % acc, body, timeout=45)
         good = st == 200 and isinstance(resp, dict) and resp.get("ok")
-        print("  %-16s %-10s %-6s → HTTP %s %s" % (
-            acc, body.get("code"), body.get("verdict"), st, "ok" if good else str(resp)[:80]))
+        if not good and isinstance(resp, dict) and resp.get("violations"):
+            print("  服务端拒收 %-10s：%s" % (
+                body.get("code"),
+                "；".join(v.get("code", "?") for v in resp["violations"])[:160]))
+        print("  %-16s %-10s %-6s %-7s → HTTP %s %s" % (
+            acc, body.get("code"), body.get("verdict"), body.get("action") or "-",
+            st, "ok" if good else str(resp)[:80]))
         ok += 1 if good else 0
         bad += 0 if good else 1
     print("写回完成：%d 成功 / %d 失败" % (ok, bad))

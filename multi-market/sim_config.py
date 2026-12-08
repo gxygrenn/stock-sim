@@ -464,6 +464,15 @@ CN_CONSERVATIVE_CONFIG = {
     "reviewTTLHours": 24,  # 候选在待评审队列里最多等这么久，超时作废出队（防坑位被长期占死）
     "approvedTTLHours": 8,   # 2026-10-15 收紧 24→8：A股只当日成交，隔夜批准一律过期重评（防风语筑式18.6h陈旧信号）
     "sameDayBuyMax": 1,      # 同一只股票当日最多自动买入次数（防评审冷却间隙里同股连买）
+    # ---- 评审结论结构化契约（2026-12-08）：落库前确定性护栏 + 规则集版本 + 信号台账 ----
+    "reviewStrict": True,          # 执行类结论缺必填字段直接拒收（不写队列、不写冷却）；回退推 false
+    "reviewStrictQtyMode": False,   # 卖出未给 qtyMode 时是否拒收（默认只记 partial 警告）
+    "reviewStrictWeightBase": False,# note 有仓位百分比但无 weightBase 时是否拒收（默认只警告）
+    "ruleSetVersion": "R-set-v32", # 评审规则集版本：改任何 R 判定口径必须升版，否则归因新旧口径混算
+    "signalLedgerMax": 600,        # 信号台账保留条数
+    "signalEvalHorizons": [1, 3, 5, 10],  # 后验评估的前向 bar 数
+    "signalNeutralBandPct": 2.0,   # 中性带：±2% 内不算 hit 也不算 miss
+    "signalMinSample": 30,         # 命中率统计的最小样本，不足只报计数
     "minBuyAmount": 2000,    # 2026-10-15 新增：最小下单金额（元），低于此停买保留弹药（防零股塞单）
     "minSellAmount": 1000,   # 2026-11-10 新增：止盈分批的最小单笔金额（元），折半后低于此且整仓不大则直接清仓残股（防 313 股拆 7 笔的碎单）
     # ---- 单票超配减仓 + 卖出股数下限（2026-11-18 起，B 类参数落地）----
@@ -551,6 +560,15 @@ CN_AGGRESSIVE_CONFIG = {
     "reviewTTLHours": 24,  # 候选在待评审队列里最多等这么久，超时作废出队（防坑位被长期占死）
     "approvedTTLHours": 8,   # 2026-10-15 收紧 24→8：A股只当日成交，隔夜批准一律过期重评（防风语筑式18.6h陈旧信号）
     "sameDayBuyMax": 1,      # 同一只股票当日最多自动买入次数（防评审冷却间隙里同股连买）
+    # ---- 评审结论结构化契约（2026-12-08）：落库前确定性护栏 + 规则集版本 + 信号台账 ----
+    "reviewStrict": True,          # 执行类结论缺必填字段直接拒收（不写队列、不写冷却）；回退推 false
+    "reviewStrictQtyMode": False,   # 卖出未给 qtyMode 时是否拒收（默认只记 partial 警告）
+    "reviewStrictWeightBase": False,# note 有仓位百分比但无 weightBase 时是否拒收（默认只警告）
+    "ruleSetVersion": "R-set-v32", # 评审规则集版本：改任何 R 判定口径必须升版，否则归因新旧口径混算
+    "signalLedgerMax": 600,        # 信号台账保留条数
+    "signalEvalHorizons": [1, 3, 5, 10],  # 后验评估的前向 bar 数
+    "signalNeutralBandPct": 2.0,   # 中性带：±2% 内不算 hit 也不算 miss
+    "signalMinSample": 30,         # 命中率统计的最小样本，不足只报计数
     "minBuyAmount": 2000,    # 2026-10-15 新增：最小下单金额（元），低于此停买保留弹药（防零股塞单）
     "minSellAmount": 1000,   # 2026-11-10 新增：止盈分批的最小单笔金额（元），折半后低于此且整仓不大则直接清仓残股（防 313 股拆 7 笔的碎单）
     # ---- 单票超配减仓 + 卖出股数下限（2026-11-18 起，B 类参数落地）----
@@ -634,6 +652,15 @@ US_CONFIG = {
     "reviewCooldownMin": 60,  # 同一只股票专家评审后多久内不再进入待评审队列
     "reviewTTLHours": 24,  # 候选在待评审队列里最多等这么久，超时作废出队（防坑位被长期占死）
     "approvedTTLHours": 12,  # 2026-10-15 收紧 24→12：隔一个美东交易时段以上的批准结论过期重评
+    # ---- 评审结论结构化契约（2026-12-08）：落库前确定性护栏 + 规则集版本 + 信号台账 ----
+    "reviewStrict": True,          # 执行类结论缺必填字段直接拒收（不写队列、不写冷却）；回退推 false
+    "reviewStrictQtyMode": False,   # 卖出未给 qtyMode 时是否拒收（默认只记 partial 警告）
+    "reviewStrictWeightBase": False,# note 有仓位百分比但无 weightBase 时是否拒收（默认只警告）
+    "ruleSetVersion": "R-set-v32", # 评审规则集版本：改任何 R 判定口径必须升版，否则归因新旧口径混算
+    "signalLedgerMax": 600,        # 信号台账保留条数
+    "signalEvalHorizons": [1, 3, 5, 10],  # 后验评估的前向 bar 数
+    "signalNeutralBandPct": 2.0,   # 中性带：±2% 内不算 hit 也不算 miss
+    "signalMinSample": 30,         # 命中率统计的最小样本，不足只报计数
     "sameDayBuyMax": 1,      # 同一只股票当日最多自动买入次数（防评审冷却间隙里同股连买）
     "minBuyAmount": 300,     # 2026-10-15 新增：最小下单金额（美元），低于此停买保留弹药
     "minSellAmount": 300,    # 2026-11-10 新增：止盈分批的最小单笔金额（美元），同上防碎单

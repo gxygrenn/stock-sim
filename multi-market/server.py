@@ -101,6 +101,7 @@ def default_state(account=None):
         "reviewed": {},    # code -> 最近一次专家评审时间（冷却用）
         "reviewLog": [],   # 专家团评审历史台账（code/name/verdict/confidence/note/outcome/成交价，最近 600 条，独立于队列生命周期；2026-11-13 起 200→600：跨周对账需 ≥2 周样本，200 条只够回溯 5~8 个交易日）
         "expiredReviews": [],  # 队列 TTL 超时作废 / 已批准未成交的候选（最近 100 条）
+        "signalLedger": [],   # 2026-12-08：评审结论信号台账（含 HOLD/avoid），供后验评估与误杀归因
         "dailyReviews": [],  # 每日复盘存档（最近 30 天，由复盘自动化写入）
         "marketContext": None,  # 最近一次市场环境播报（国际因素 + 市场情绪，由播报自动化写入）
         "poolChanges": [],      # 待 LLM 评审的调池建议（淘汰/选入候选，门控确认后生效）
@@ -737,7 +738,9 @@ def execute_approved(s):
             # 卖后 +2.77%（少赚约 397 元）——评审说减半、执行做清仓，两个口径打架。
             # 半仓不走 100 股整手向上取整，也不走 sell_floor 凑整清残股（那会把
             # 小额持仓又变回清仓），奇数股向下取整、至少 1 股。
-            r23_half = "【R23减半" in ((rev.get("note") or ""))
+            # 2026-12-08：优先读结构化 review.qtyMode=half，note 标记退化为兜底。
+            r23_half = ((rev.get("qtyMode") or "").strip().lower() == "half"
+                        or "【R23减半" in ((rev.get("note") or "")))
             if r23_half:
                 qty = max(1, int(h["shares"]) // 2)
             elif _is_clear_sell(p):
@@ -794,10 +797,10 @@ if __name__ != "server":
 import types
 
 import sim_config, sim_quotes, sim_signals, sim_pool, sim_account  # noqa: E402
-import sim_council, sim_time, sim_engine, sim_web  # noqa: E402
+import sim_council, sim_time, sim_engine, sim_review, sim_web  # noqa: E402
 
 _SUBMODULES = (sim_config, sim_quotes, sim_signals, sim_pool, sim_account,
-               sim_council, sim_time, sim_engine, sim_web)
+               sim_council, sim_time, sim_engine, sim_review, sim_web)
 for _m in _SUBMODULES:
     for _k, _v in list(_m.__dict__.items()):
         if _k.startswith("__") or _k == "server" or isinstance(_v, types.ModuleType):

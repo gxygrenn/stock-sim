@@ -90,8 +90,23 @@ class Handler(BaseHTTPRequestHandler):
             with server._lock:
                 self._json(daily_facts(load_state()))
             return
+        if path == "/api/review_stats":
+            # 2026-12-08：按 ruleSet 分桶的评审命中率 + 被否误杀统计；样本不足只报计数
+            from urllib.parse import urlparse, parse_qs
+            q = parse_qs(urlparse(self.path).query)
+            rs = (q.get("ruleSet") or [None])[0]
+            ms = (q.get("minSample") or [None])[0]
+            try:
+                hz = int((q.get("horizon") or ["5"])[0])
+            except Exception:
+                hz = 5
+            with server._lock:
+                st = load_state()
+                self._json(server.sim_review.review_stats(
+                    st, st["config"], rs, int(ms) if ms and ms.isdigit() else None, hz))
+            return
         if path == "/api/version":
-            self._json({"ok": True, "features": ["gate", "pendingReview", "dailyFacts", "dailyReview", "marketContext", "reviewDecoupled", "reviewTTL", "catchup", "approvedTTL", "sameDayBuyMax", "councilInitialReview", "accountAliases", "minBuyAmount", "lossReReview", "tpOncePerDay", "roomVeto", "swapGate", "clearSell", "pxAtReviewV2", "reviewLog600", "enqSkip", "trimRule", "sellFloor", "loseCut", "trailArm", "closeSweep", "tpSellFrac", "tradePnl", "zombieSeat"], "time": now_str()})
+            self._json({"ok": True, "features": ["gate", "pendingReview", "dailyFacts", "dailyReview", "marketContext", "reviewDecoupled", "reviewTTL", "catchup", "approvedTTL", "sameDayBuyMax", "councilInitialReview", "accountAliases", "minBuyAmount", "lossReReview", "tpOncePerDay", "roomVeto", "swapGate", "clearSell", "pxAtReviewV2", "reviewLog600", "enqSkip", "trimRule", "sellFloor", "loseCut", "trailArm", "closeSweep", "tpSellFrac", "tradePnl", "zombieSeat", "reviewSchema", "signalLedger", "reviewStats"], "time": now_str()})
             return
         self._send(404, "not found", "text/plain; charset=utf-8")
 
@@ -123,23 +138,36 @@ class Handler(BaseHTTPRequestHandler):
                     # LLM 专家团评审完一只候选后调用。评审与执行解耦：
                     # 这里只把结论写回队列，成交由 scan() 在交易时段内按最新价落地。
                     code = (req.get("code") or "").strip().lower()
-                    verdict = (req.get("verdict") or "").strip().upper()[:8]
-                    # 2026-10-30 修正：note 从 120 字放宽到 400 字。
-                    # 原因：盘中引擎 R6 要求「只数上限否决必须点名置换对象」，而置换结论通常写在
-                    # note 末尾，120 字截断后只剩技术面开头，复盘无法核实规则是否执行
-                    # （10-30 us 礼来/万事达四轮 HOLD 的 note 全部止于半句）。
-                    note = (req.get("note") or "")[:400]
-                    try:
-                        conf = int(req.get("confidence") or 0)
-                    except Exception:
-                        conf = 0
                     pend = s.get("pendingReview") or []
                     hit = None
                     for p in pend:
                         if (p.get("code") or "").lower() == code:
                             hit = p
                             break
+                    # 2026-12-08：落库前确定性护栏（借鉴 DSA decision_profile_policy）。
+                    # 过去 R3/R4/R30/R32 全靠评审自觉 + 复盘抽查；现在执行类结论缺必填字段
+                    # 直接拒收，且**不写 reviewed 冷却**——写不进去还把票打进 60 分钟冷却
+                    # 是二次伤害。HOLD 类只记 warning，不阻断。
+                    rv = server.sim_review.validate_review(req, s["config"], hit)
+                    if server.sim_review.should_reject(rv, s["config"]):
+                        _codes = "; ".join("%s(%s)" % (v["code"], v["msg"]) for v in rv["violations"])
+                        log("评审拒收 %s：%s" % (code, _codes[:160]))
+                        save_state()
+                        self._json({"ok": False, "rejected": True, "queued": False,
+                                    "violations": rv["violations"], "warnings": rv["warnings"],
+                                    "schemaVersion": server.sim_review.SCHEMA_VERSION,
+                                    "pending": len(pend)})
+                        return
+                    norm = rv["norm"]
+                    verdict = norm["verdict"]
+                    # 2026-10-30 修正：note 从 120 字放宽到 400 字。
+                    # 原因：盘中引擎 R6 要求「只数上限否决必须点名置换对象」，而置换结论通常写在
+                    # note 末尾，120 字截断后只剩技术面开头，复盘无法核实规则是否执行
+                    # （10-30 us 礼来/万事达四轮 HOLD 的 note 全部止于半句）。
+                    note = norm["note"]
+                    conf = norm["confidence"]
                     reviewed_at = now_str()
+                    norm["reviewedAt"] = reviewed_at
                     s.setdefault("reviewed", {})[code] = reviewed_at
                     # 2026-12-02（A2）：HOLD 且 note 写了「待…再复核」→ 登记复核名单，
                     # 下一轮 scan 会强行入队（见 server.register_recheck 与
@@ -151,13 +179,20 @@ class Handler(BaseHTTPRequestHandler):
                             % (code, verdict or "?", note[:40]))
                         save_state()
                         self._json({"ok": True, "queued": False, "pending": len(pend),
+                                    "warnings": rv["warnings"],
                                     "msg": "queue item gone (expired?)"})
                         return
                     hit["reviewedAt"] = reviewed_at
+                    # 结构化评审字段：执行端优先读它，note 里的【R…】标记退化为兜底
+                    _struct = {k: norm.get(k) for k in
+                               ("action", "actionLabel", "decisionType", "ruleSet", "rules",
+                                "metrics", "qtyMode", "seatEffect", "veto", "exempt",
+                                "weightBase", "rebuy", "pricePlan", "schemaVersion")}
                     if verdict in ("BUY", "SELL"):
                         hit["state"] = "approved"
                         hit["review"] = {"verdict": verdict, "confidence": conf,
-                                         "note": note, "reviewedAt": reviewed_at}
+                                         "note": note, "reviewedAt": reviewed_at,
+                                         **_struct}
                         outcome = "已批准，待交易时段按最新价成交"
                     else:
                         if hit in pend:
@@ -181,18 +216,29 @@ class Handler(BaseHTTPRequestHandler):
                                "reviewedAt": reviewed_at, "outcome": outcome,
                                "queued": verdict in ("BUY", "SELL"),
                                "priceAtReview": round(_rev_price, 3) if _rev_price > 0 else None,
-                               "fillPrice": None, "fillTime": None})
+                               "fillPrice": None, "fillTime": None,
+                               **_struct})
                     s["reviewLog"] = rl[-600:]
-                    log("专家团评审 %s(%s) -> %s 信心%s（%s）| %s"
-                        % (code, hit.get("name"), verdict or "?", conf or "-",
-                           note[:30], outcome))
+                    # 2026-12-08：信号台账——HOLD/avoid 也落库，前向日K后验评估后自动出
+                    # 「被否误杀」统计，不再靠收盘复盘人工翻日志。
+                    try:
+                        server.sim_review.ledger_append(s, norm, hit, _rev_price, s["config"])
+                    except Exception as exc:
+                        log("信号台账写入异常 %s: %s" % (code, exc))
+                    log("专家团评审 %s(%s) -> %s/%s 信心%s（%s）| %s"
+                        % (code, hit.get("name"), verdict or "?", norm.get("action") or "-",
+                           conf or "-", note[:30], outcome))
                     done_now = 0
                     if verdict in ("BUY", "SELL") and server.in_trading_hours():
                         done_now = server.execute_approved(s)     # 盘中即时落地；盘后等下一轮
                     save_state()
                     self._json({"ok": True, "verdict": verdict,
+                                "action": norm.get("action"),
+                                "decisionType": norm.get("decisionType"),
+                                "ruleSet": norm.get("ruleSet"),
                                 "queued": verdict in ("BUY", "SELL"),
                                 "executedNow": done_now,
+                                "warnings": rv["warnings"],
                                 "pending": len(s.get("pendingReview") or [])})
                     return
                 if path == "/api/daily_review":
@@ -328,6 +374,14 @@ class Handler(BaseHTTPRequestHandler):
 
                 if path == "/api/scan":
                     res = scan(s, force_trade=bool(req.get("force")))
+                    self._json({"ok": True, "result": res})
+                    return
+
+                if path == "/api/signal_outcomes":
+                    # 2026-12-08：显式触发信号台账的后验评估（前向日K，幂等）。
+                    # 不挂后台定时：取价要发网络请求，且评估窗口需要等前向 bar 走完。
+                    res = server.sim_review.eval_signal_outcomes(s, s["config"])
+                    save_state()
                     self._json({"ok": True, "result": res})
                     return
 
