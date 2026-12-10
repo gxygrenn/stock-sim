@@ -66,44 +66,70 @@ def cn_close_sweep_window(now):
 
 
 
-def us_trading(now):
-    """美股常规交易时段（按北京时间换算）。夏令时 21:30-次日04:00 / 冬令时 22:30-次日05:00。"""
-    if now.weekday() >= 5:
-        return False
-    hm = now.hour * 60 + now.minute
+def _us_win_hm(now):
+    """美股可成交窗口的北京时间边界（分钟数）：返回 (开盘, 收盘)。
+
+    口径 = 美东 04:00-20:00 的日间三段（盘前 + 常规 + 盘后），
+    换算北京：夏令时 16:00-次日 08:00 / 冬令时 17:00-次日 09:00。
+
+    2026-12-10 决策：市场已于 2026-12-06（美东）进入 23×5——美东 21:00 至次日
+    20:00 连续交易、仅休 20:00-21:00（北京每日 09:00-10:00 冬令时）。
+    隔夜段（北京 10:00-17:00）虽真实可交易，但流动性稀薄、买卖价差宽，
+    按最新价无条件成交会把模拟盘的价格基准弄脏，故**不纳入成交**，只保留日间段。
+    """
     if us_dst(now):
-        return (hm >= 21 * 60 + 30) or (hm < 4 * 60)      # 21:30 - 次日 04:00
-    return (hm >= 22 * 60 + 30) or (hm < 5 * 60)          # 22:30 - 次日 05:00
+        return 16 * 60, 8 * 60      # 16:00 - 次日 08:00
+    return 17 * 60, 9 * 60          # 17:00 - 次日 09:00
+
+
+def us_trading(now):
+    """美股可成交窗口（按北京时间换算）：美东 04:00-20:00，含盘前/常规/盘后。
+
+    夏令时 16:00-次日 08:00 / 冬令时 17:00-次日 09:00；交易周为北京周一开盘
+    至周六收盘（冬令时周一 17:00 → 周六 09:00）。隔夜段（美东 21:00-04:00）
+    不纳入，见 _us_win_hm 的说明。
+    """
+    wd = now.weekday()                  # 0=周一 … 4=周五, 5=周六, 6=周日
+    hm = now.hour * 60 + now.minute
+    ope, close_hm = _us_win_hm(now)
+    if wd <= 4 and hm >= ope:           # 周一~周五：当日开盘后
+        return True
+    if 1 <= wd <= 5 and hm < close_hm:  # 周二~周六：前一日开盘延续至凌晨收盘
+        return True
+    return False
 
 
 
 def _next_session_open(dt, market=None):
-    """dt 之后（含）的第一个交易时段开始时刻；dt 本身在盘中则原样返回。"""
+    """dt 之后（含）的第一个可成交时刻；dt 本身在盘中则原样返回。
+
+    美股口径与 us_trading() 同一把尺子（2026-12-10 起：北京 17:00-次日 09:00
+    冬令时 / 16:00-次日 08:00 夏令时），不再以常规时段 21:30/22:30 为开盘。
+    """
     market = market or ((ACCOUNTS.get(server.current_account()) or {}).get("market") or "cn")
     cur = dt
     for _ in range(20):
         if market == "us":
-            hm = cur.hour * 60 + cur.minute
-            early_cut = 4 * 60 if us_dst(cur) else 5 * 60
-            # 凌晨时段承接前一交易日晚间开盘，故周六凌晨仍算盘中（美股周五场）
-            if hm < early_cut and 1 <= cur.weekday() <= 5:
+            if us_trading(cur):
                 return cur
-            if cur.weekday() < 5:
-                if hm >= (21 * 60 + 30 if us_dst(cur) else 22 * 60 + 30):
-                    return cur
-                return cur.replace(hour=(21 if us_dst(cur) else 22), minute=30,
-                                   second=0, microsecond=0)
-        else:
-            if cur.weekday() < 5 and not is_cn_holiday(cur):
-                hm = cur.hour * 60 + cur.minute
-                if 570 <= hm < 690 or 780 <= hm < 900:
-                    return cur
-                if hm < 570:
-                    return cur.replace(hour=9, minute=30, second=0, microsecond=0)
-                if hm < 780:
-                    return cur.replace(hour=13, minute=0, second=0, microsecond=0)
+            # 不在盘中：顺延到「当日窗口开盘」，已过则顺延到次日
+            ope, _close = _us_win_hm(cur)
+            cand = cur.replace(hour=ope // 60, minute=0, second=0, microsecond=0)
+            if cand <= cur:
+                cand = (cur + timedelta(days=1)).replace(
+                    hour=ope // 60, minute=0, second=0, microsecond=0)
+            cur = cand
+            continue
+        if cur.weekday() < 5 and not is_cn_holiday(cur):
+            hm = cur.hour * 60 + cur.minute
+            if 570 <= hm < 690 or 780 <= hm < 900:
+                return cur
+            if hm < 570:
+                return cur.replace(hour=9, minute=30, second=0, microsecond=0)
+            if hm < 780:
+                return cur.replace(hour=13, minute=0, second=0, microsecond=0)
         cur = (cur + timedelta(days=1)).replace(
-            hour=21 if market == "us" else 9, minute=30, second=0, microsecond=0)
+            hour=9, minute=30, second=0, microsecond=0)
     return dt
 
 

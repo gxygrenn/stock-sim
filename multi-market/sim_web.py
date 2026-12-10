@@ -106,7 +106,7 @@ class Handler(BaseHTTPRequestHandler):
                     st, st["config"], rs, int(ms) if ms and ms.isdigit() else None, hz))
             return
         if path == "/api/version":
-            self._json({"ok": True, "features": ["gate", "pendingReview", "dailyFacts", "dailyReview", "marketContext", "reviewDecoupled", "reviewTTL", "catchup", "approvedTTL", "sameDayBuyMax", "councilInitialReview", "accountAliases", "minBuyAmount", "lossReReview", "tpOncePerDay", "roomVeto", "swapGate", "clearSell", "pxAtReviewV2", "reviewLog600", "enqSkip", "trimRule", "sellFloor", "loseCut", "trailArm", "closeSweep", "tpSellFrac", "tradePnl", "zombieSeat", "reviewSchema", "signalLedger", "reviewStats"], "time": now_str()})
+            self._json({"ok": True, "features": ["gate", "pendingReview", "dailyFacts", "dailyReview", "marketContext", "reviewDecoupled", "reviewTTL", "catchup", "approvedTTL", "sameDayBuyMax", "councilInitialReview", "accountAliases", "minBuyAmount", "lossReReview", "tpOncePerDay", "roomVeto", "swapGate", "clearSell", "pxAtReviewV2", "reviewLog600", "enqSkip", "trimRule", "sellFloor", "loseCut", "trailArm", "closeSweep", "tpSellFrac", "tradePnl", "zombieSeat", "reviewSchema", "signalLedger", "reviewStats", "usDaySession"], "time": now_str()})
             return
         self._send(404, "not found", "text/plain; charset=utf-8")
 
@@ -546,11 +546,12 @@ def worker():
                         hm = now.hour * 60 + now.minute
                         market = (ACCOUNTS.get(account) or {}).get("market")
                         if market == "us":
-                            # 结算窗口 = 收盘后 ~ 下一次开盘前。原写法只判 hm >= close，
+                            # 结算窗口 = 两段可成交窗口之间的休市期。原写法只判 hm >= close，
                             # 而 close 只有 250/310，于是晚上 21:30 开盘时也被判「已收盘」，
-                            # 拿开盘价结算当日（与「每次扫描都结算、标签逐日错位」叠加成灾）
-                            close = 4 * 60 + 10 if us_dst(now) else 5 * 60 + 10
-                            ope = (21 * 60 + 30) if us_dst(now) else (22 * 60 + 30)
+                            # 拿开盘价结算当日（与「每次扫描都结算、标签逐日错位」叠加成灾）。
+                            # 2026-12-10 起可成交窗口扩到盘前+常规+盘后（北京 17:00-次日09:00
+                            # 冬令时），故结算窗口相应收窄为该窗口之间的 09:00-17:00（冬令时）。
+                            ope, close = _us_win_hm(now)
                             settled = close <= hm < ope
                         else:
                             settled = now.hour > 15 or (now.hour == 15 and now.minute >= 10)

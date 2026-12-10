@@ -139,10 +139,10 @@ us_tail = datetime.datetime(2026, 10, 24, 3, 0)
 check("US 周六凌晨(美股周五盘中) -> 起点不变",
       _next_session_open(us_tail, 'us') == us_tail, _next_session_open(us_tail, 'us'))
 
-# 2g. 美股：北京白天 10:00 -> 顺延到当日 21:30（夏令时）
+# 2g. 美股：北京白天 10:00 -> 顺延到当日 16:00（2026-12-10 起窗口含盘前，夏令时 16:00 开盘）
 us_day = datetime.datetime(2026, 10, 28, 10, 0)
-check("US 北京白天 -> 顺延到当日 21:30",
-      _next_session_open(us_day, 'us') == datetime.datetime(2026, 10, 28, 21, 30),
+check("US 北京白天 -> 顺延到当日 16:00（夏令时盘前开盘）",
+      _next_session_open(us_day, 'us') == datetime.datetime(2026, 10, 28, 16, 0),
       _next_session_open(us_day, 'us'))
 
 print("\n结果：%d 通过, %d 失败" % (ok, fail))

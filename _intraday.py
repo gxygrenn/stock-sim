@@ -78,6 +78,102 @@ def _trend(code):
         val = None
     _TREND_CACHE[code] = val
     return val
+
+
+_TECH_CACHE = {}
+
+
+def _tech(code):
+    """R1/R24 需要的客观量：量比、均线排列、是否 20 日新高。
+
+    2026-12-10 新增。背景：摘要原先只给「20日涨幅 + 当日涨幅」，评审层拿不到量比，
+    R24（涨幅透支）只能按「量比缺失 = 豁免无效」处理，R1 的六项分量也只能靠 pct 推断，
+    造成大量假阴性（12-10 石头科技/山东威达即因此被判 HOLD）。
+    日K 结构 = (date, open, close, high, low, vol)，取自本地 multi-market/server.py，
+    与服务端同源，只读取数、不写回任何数据。
+
+    返回 dict 或 None（取不到数据时）。字段：
+      ret20/pct   20日涨幅%、当日涨幅%
+      volRatio    当日成交量 / 前 5 个交易日均量（R24 阈值 1.2）
+      ma5/ma10/ma20  均线值；bull = ma5>ma10>ma20（R1「多头排列」）
+      newHigh20   收盘价是否 >= 近 20 日收盘最高（R1「20日新高」）
+      date        最后一根 K 的日期（盘中若非当日，stale=True，量比不可信）
+    """
+    if code in _TECH_CACHE:
+        return _TECH_CACHE[code]
+    global _SERVER
+    val = None
+    try:
+        if _SERVER is None:
+            import os
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "multi-market"))
+            import server as _srv
+            _SERVER = _srv
+        bars = _SERVER.fetch_kline(code, 30)
+        if len(bars) >= 22:
+            c = [b[2] for b in bars]
+            v = [b[5] for b in bars]
+            prev5 = v[-6:-1]
+            avg5 = (sum(prev5) / len(prev5)) if prev5 else 0
+            ma = lambda n: sum(c[-n:]) / n
+            val = {
+                "ret20": (c[-1] / c[-21] - 1) * 100,
+                "pct": (c[-1] / c[-2] - 1) * 100,
+                "volRatio": (v[-1] / avg5) if avg5 else None,
+                "ma5": ma(5), "ma10": ma(10), "ma20": ma(20),
+                "bull": ma(5) > ma(10) > ma(20),
+                "newHigh20": c[-1] >= max(c[-20:]),
+                "date": bars[-1][0],
+                "stale": bars[-1][0] != datetime.date.today().strftime("%Y-%m-%d"),
+            }
+    except Exception:
+        val = None
+    _TECH_CACHE[code] = val
+    return val
+
+
+def _buy_cap(s):
+    """买入侧可执行性速算（2026-12-10 新增，只读）。
+
+    严格复刻服务端 execute_approved 的裁剪口径（multi-market/server.py）：
+      room     = max(0, 总资产×pos_cap% − 持仓市值)
+      headroom = room × headroomBuffer(默认0.8)；若 headroom < minBuy ≤ room 则回退为 room
+      budget   = min(现金×buyPct, room, headroom, 现金×0.98)
+    budget < minBuyAmount 时服务端直接 drop 并记 rejected。
+    12-10 cna 恒生电子即因此被拒（现金 5,478×35%≈1,917 < 2,000），而评审当时按
+    「剩余额度 3,706」批了 BUY——口径不一致导致批出必然不可执行的单。
+    注意：pos_cap 这里取 config.maxTotalPos；useRegime 开启时极端行情档位可能更紧，
+    摘要只作提示，最终以服务端为准。
+    """
+    cfg = s.get("config") or {}
+    hold = [h for h in (s.get("holdings") or []) if (h.get("shares") or 0) > 0]
+    cash = s.get("cash", 0) or 0
+    mv = sum((h.get("price") or 0) * (h.get("shares") or 0) for h in hold)
+    total = cash + mv
+    buy_pct = cfg.get("buyPct") or 0
+    min_buy = cfg.get("minBuyAmount") or 0
+    max_total = cfg.get("maxTotalPos") or 0
+    try:
+        buf = float(cfg.get("headroomBuffer", 0.8) or 0.8)
+    except Exception:
+        buf = 0.8
+    buf = min(max(buf, 0.0), 1.0)
+    room = max(0.0, max_total / 100.0 * total - mv) if max_total else 0.0
+    headroom = room * buf
+    if min_buy and headroom < min_buy <= room:
+        headroom = room
+    by_cash = cash * buy_pct / 100.0
+    cap = min(by_cash, room, headroom, cash * 0.98)
+    _td = datetime.date.today().strftime("%Y-%m-%d")
+    bought = len([t for t in (s.get("trades") or [])
+                  if (t.get("time") or "").startswith(_td) and (t.get("side") or "") == "买入"])
+    return {
+        "cash": cash, "mv": mv, "total": total, "buyPct": buy_pct, "minBuy": min_buy,
+        "byCash": by_cash, "room": room, "headroom": headroom, "cap": cap,
+        "bought": bought, "sameDayBuyMax": cfg.get("sameDayBuyMax"),
+        "maxHold": cfg.get("maxHold"), "nHold": len(hold),
+        "ok": cap >= min_buy if min_buy else True,
+    }
 CTX = ssl.create_default_context()
 CTX.check_hostname = False
 CTX.verify_mode = ssl.CERT_NONE
@@ -151,6 +247,34 @@ def cycle(accounts, dry):
             reg.get("tier") or "-", reg.get("score")))
         print("\n[%s] %s" % (acc, "｜".join(head)))
 
+        # 买入侧可执行性速算（2026-12-10）：服务端口径 = min(现金×buyPct, 剩余仓位额度)，
+        # 低于 minBuyAmount 会在批准后当场 rejected。评审批 BUY 前必须看这一行。
+        _cap = _buy_cap(s)
+        print("  买入上限：现金%.0f×buyPct%s%%=%.0f｜剩余额度%.0f×缓冲=%.0f｜可下=%.0f｜minBuy %s → %s｜席位 %s/%s｜当日已买 %s/%s" % (
+            _cap["cash"], _cap["buyPct"], _cap["byCash"], _cap["room"], _cap["headroom"],
+            _cap["cap"], _cap["minBuy"],
+            "可执行" if _cap["ok"] else "不足最小下单额，批BUY必被拒",
+            _cap["nHold"], _cap["maxHold"], _cap["bought"], _cap["sameDayBuyMax"]))
+
+        # 账户级熔断（2026-12-10 新增，借鉴 drawdown-circuit-breaker）：只用已实现盈亏，
+        # 阈值 日亏2% / 连亏2笔冷却24h / 周5% / 月8% 均为未校准默认值。
+        # 这是**建议**：本轮若为 HALTED/COOLDOWN，评审应把新开仓改判 HOLD，
+        # 卖出侧（R8/R10/R13/R14/R18/R23）不受影响。
+        try:
+            import _risk as _RK
+            _cb = _RK.circuit_breaker(s)
+            _m = _cb.get("metrics") or {}
+            print("  账户熔断：%s｜当日已实现 %+.0f｜本周 %+.0f｜本月 %+.0f｜连亏 %s 笔%s" % (
+                _cb["recommendation"], _m.get("realized_pnl_today", 0),
+                _m.get("realized_pnl_wtd", 0), _m.get("realized_pnl_mtd", 0),
+                _m.get("consecutive_losses", 0),
+                "" if _cb["recommendation"] == "TRADING_ALLOWED" else " → 建议本轮不开新仓"))
+            for _r in _cb.get("triggered_rules") or []:
+                print("    ⚠ %s：%s（至 %s）" % (_r["rule"], _r["detail"],
+                                              _r["active_until"] or "数据修好为止"))
+        except Exception as _e:
+            print("  账户熔断：计算失败（%s），不影响本轮评审" % str(_e)[:60])
+
         pend = s.get("pendingReview") or []
         rev = s.get("reviewed") or {}
         waiting = [p for p in pend if (p.get("state") or "waiting") == "waiting"]
@@ -172,6 +296,16 @@ def cycle(accounts, dry):
                        (("上次审 %.1fh前" % age) if age >= 1 else "从未评审")
             tr = _trend(p.get("code") or "")
             trs = ("｜20日%+.0f%%｜日%+.1f%%" % tr) if tr else "｜20日-"
+            # 2026-12-10：补量比/均线/20日新高，R24 与 R1 不再因缺数被迫按触发处理。
+            _t = _tech(p.get("code") or "")
+            if _t:
+                trs += "｜量比%s%s｜%s｜20日新高%s" % (
+                    ("%.2f" % _t["volRatio"]) if _t["volRatio"] else "-",
+                    "（日K滞后，量比不可信）" if _t["stale"] else "",
+                    "多头排列" if _t["bull"] else "均线非多头",
+                    "是" if _t["newHigh20"] else "否")
+            else:
+                trs += "｜量比-｜均线-"
             print("   %-10s %-8s %s%s｜delta %s%s｜等 %sh｜初审 %s%s｜%s" % (
                 p.get("code"), (p.get("name") or "")[:8], p.get("direction"), _pri,
                 ("%.1f" % (p.get("delta") or 0)), trs,
@@ -213,6 +347,38 @@ def cycle(accounts, dry):
     print("\n提示：评审结论写进 _reviews.json 后用 --review 一次批量写回，别逐条 curl。")
 
 
+def _settle_report(acc, s):
+    """flush 后的成交归因（2026-12-10 新增，只读）。
+
+    为什么需要：flush 返回「无待成交」有三种截然不同的含义——
+      (a) 真的都成交了；
+      (b) 批准了但受现金/只数/当日限买限制，仍挂着（撞 approvedTTLHours）；
+      (c) 批准后**当场被服务端 rejected** 并移入 expiredReviews（12-10 cna 恒生电子
+          即此情形：现金 5,478×35%≈1,917 < minBuyAmount 2000）。
+    只看「无待成交」会把 (c) 误报成 (b)，导致复盘归因错误。这里把三者分开打印。
+    """
+    _td = datetime.date.today().strftime("%Y-%m-%d")
+    rej = [x for x in (s.get("expiredReviews") or [])
+           if x.get("state") == "rejected" and str(x.get("time") or "").startswith(_td)]
+    stuck = []
+    for x in (s.get("reviewLog") or []):
+        if not str(x.get("reviewedAt") or "").startswith(_td):
+            continue
+        if x.get("queued") and x.get("fillPrice") in (None, "", 0):
+            if "已卖出" in str(x.get("outcome")) or "已买入" in str(x.get("outcome")):
+                continue
+            stuck.append(x)
+    if rej:
+        print("  ⚠ 批准后被服务端拒绝 %d：%s" % (len(rej), "、".join(
+            "%s(%s) 原因：%s" % (x.get("name"), x.get("direction"), x.get("why")) for x in rej)))
+    if stuck:
+        print("  ⚠ 已批准但未成交 %d：%s" % (len(stuck), "、".join(
+            "%s %s（%s）" % (x.get("name"), x.get("verdict"), x.get("outcome")) for x in stuck)))
+    if not rej and not stuck:
+        print("  成交归因：无被拒、无挂单")
+    return len(rej), len(stuck)
+
+
 def flush(accounts, rounds=2, gap=46):
     """催成交：评审写回后立刻 GET /api/state，触发服务端 maybe_catchup。
 
@@ -225,13 +391,16 @@ def flush(accounts, rounds=2, gap=46):
       服务端节流是**全局** 45 秒（server._last_catchup 不分账户），多账户连查会被
       挡掉后一个，所以留 gap 秒再重试一次；仍待成交通常是现金/只数/当日限买受限，
       不是脚本失败。
+      2026-12-10 起，结束前会额外打印「成交归因」，区分已成交 / 已批未成交 / 批准后被拒。
     """
     for acc in accounts:
+        _last = None
         for i in range(rounds):
             st, s = call("/api/state?account=%s" % acc)
             if st != 200 or not isinstance(s, dict):
                 print("[%s] flush 取数失败 %s %s" % (acc, st, str(s)[:80]))
                 break
+            _last = s
             pend = [p for p in (s.get("pendingReview") or []) if (p.get("state") or "") == "approved"]
             _td = datetime.date.today().strftime("%Y-%m-%d")
             _n = len([t for t in (s.get("trades") or []) if (t.get("time") or "").startswith(_td)])
@@ -245,6 +414,8 @@ def flush(accounts, rounds=2, gap=46):
                 break
             print("[%s] 待成交 %d，%ds 后重试：%s" % (acc, len(pend), gap, names))
             time.sleep(gap)
+        if isinstance(_last, dict):
+            _settle_report(acc, _last)
 
 
 def review(path):
@@ -268,6 +439,13 @@ def review(path):
         print("  （本地预校验不可用：%s，直接写回）" % exc)
     ok = bad = 0
     _delta_cache = {}
+    _state_cache = {}
+
+    def _get_state(acc):
+        if acc not in _state_cache:
+            st, s = call("/api/state?account=%s" % acc)
+            _state_cache[acc] = s if (st == 200 and isinstance(s, dict)) else {}
+        return _state_cache[acc]
 
     def _fill_delta(acc, it):
         """评审没写 metrics.delta 时，从队列条目补（服务端也会补，这里只是让本地预校验一致）。"""
@@ -275,8 +453,8 @@ def review(path):
         if isinstance(m, dict) and m.get("delta") is not None:
             return it
         if acc not in _delta_cache:
-            st, s = call("/api/state?account=%s" % acc)
-            pend = (s or {}).get("pendingReview") if isinstance(s, dict) else None
+            s = _get_state(acc)
+            pend = (s or {}).get("pendingReview")
             _delta_cache[acc] = {(p.get("code") or "").lower(): p.get("delta")
                                  for p in (pend or [])}
         d = (_delta_cache.get(acc) or {}).get((it.get("code") or "").lower())
@@ -286,6 +464,28 @@ def review(path):
         it["metrics"] = dict(m or {}, delta=d)
         return it
 
+    def _buy_precheck(acc, it):
+        """BUY 落库前的可执行性预检（2026-12-10 新增，只读、不阻断）。
+
+        服务端批准后按 min(现金×buyPct, 剩余仓位额度) 裁剪，低于 minBuyAmount 会直接
+        rejected；当日已买满 sameDayBuyMax 同样会被挡。12-10 cna 恒生电子就是评审按
+        「剩余额度 3,706」批 BUY、实际现金口径只有 1,917 而被拒。这里提前把结论喊出来，
+        由评审层自己改判 HOLD，脚本不替评审做决定。
+        """
+        if str(it.get("verdict") or "").upper() != "BUY":
+            return
+        s = _get_state(acc)
+        if not s:
+            return
+        cap = _buy_cap(s)
+        if not cap["ok"]:
+            print("  ⚠ %-10s BUY 不可执行：可下 %.0f < minBuy %s（现金%.0f×%s%%=%.0f，剩余额度%.0f×缓冲=%.0f）→ 建议改判 HOLD"
+                  % (it.get("code"), cap["cap"], cap["minBuy"], cap["cash"], cap["buyPct"],
+                     cap["byCash"], cap["room"], cap["headroom"]))
+        if cap["sameDayBuyMax"] is not None and cap["bought"] >= cap["sameDayBuyMax"]:
+            print("  ⚠ %-10s 当日限买已用尽：已买 %d/%s → 批 BUY 也会被挡"
+                  % (it.get("code"), cap["bought"], cap["sameDayBuyMax"]))
+
     for it in items:
         acc = it.get("account")
         if acc not in ALL:
@@ -294,6 +494,7 @@ def review(path):
             continue
         if _R is not None:
             it = _fill_delta(acc, it)
+            _buy_precheck(acc, it)
             rv = _R.validate_review(it, {"reviewStrict": True, "ruleSetVersion": _R.RULE_SET_VERSION})
             if _R.should_reject(rv, {"reviewStrict": True}):
                 print("  本地拒收 %-10s %s：%s" % (
