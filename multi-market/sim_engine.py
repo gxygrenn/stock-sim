@@ -51,9 +51,17 @@ def daily_facts(s):
     total = total_asset(s)
     hist = s.get("history") or []
     today_hist = [h for h in hist if (h.get("date") or "") == today]
-    reviewed_today = sorted([{"code": k, "time": v}
-                             for k, v in (s.get("reviewed") or {}).items()
-                             if (v or "").startswith(today)], key=lambda x: x["time"])
+    # reviewedToday 只统计「真正出过裁决」的标的（2026-12-14 修）：
+    # TTL/保质期作废也会写 s["reviewed"]（用于冷却，避免同一条信号立刻又被塞回来），
+    # 旧口径按 reviewed 过滤当天时间戳，会把作废算成「今日已评审」（us 12-14 报 3 条、实际 0 条）。
+    # 改从 reviewLog 取当天有 verdict 记录的 code，去重后按时间排序；冷却仍读 s["reviewed"]，不受影响。
+    seen_today = {}
+    for r in (s.get("reviewLog") or []):
+        ts = r.get("reviewedAt") or ""
+        if ts.startswith(today):
+            seen_today[(r.get("code") or "").lower()] = ts
+    reviewed_today = sorted([{"code": k, "time": v} for k, v in seen_today.items()],
+                            key=lambda x: x["time"])
     council_today = [{"time": r.get("time"), "name": r.get("name"), "verdict": r.get("verdict"),
                       "agree": r.get("agree"), "oppose": r.get("oppose"), "veto": r.get("veto"),
                       "proposal": r.get("proposal"), "news": r.get("news")}
