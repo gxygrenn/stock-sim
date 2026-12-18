@@ -32,6 +32,7 @@ _reviews.json 格式（2026-12-08 起结构化；服务端有落库前护栏，�
 import argparse
 import datetime
 import json
+import re
 import ssl
 import sys
 import time
@@ -81,6 +82,57 @@ def _trend(code):
 
 
 _TECH_CACHE = {}
+_QUOTE_CACHE = {}
+
+
+def _et_now():
+    """美东当前时间（ETF 冬令时 UTC-5 兜底）。"""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.now(ZoneInfo("America/New_York"))
+    except Exception:
+        return datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - datetime.timedelta(hours=5)
+
+
+def _live_quote(code):
+    """腾讯实时行情（只读，用于美股盘中量比/现价）。返回 dict 或 None。"""
+    if code in _QUOTE_CACHE:
+        return _QUOTE_CACHE[code]
+    val = None
+    try:
+        req = urllib.request.Request("https://qt.gtimg.cn/q=" + code,
+                                     headers={"User-Agent": "Mozilla/5.0"})
+        txt = urllib.request.urlopen(req, timeout=8).read().decode("gbk", "ignore")
+        m = re.search(r'v_\w+="([^"]*)"', txt)
+        if m and m.group(1):
+            p = m.group(1).split("~")
+            if len(p) > 37 and p[3]:
+                val = {"price": float(p[3]), "pre": float(p[4] or 0),
+                       "pct": float(p[32] or 0), "vol": float(p[36] or 0),
+                       "ts": p[30] or ""}
+    except Exception:
+        val = None
+    _QUOTE_CACHE[code] = val
+    return val
+
+
+def _earnings_news(p, news):
+    """候选近期命中的业绩/财报类快讯标题（供 R40/R5 触发留证）。无则 None。"""
+    name = (p.get("name") or "").strip()
+    if not name:
+        return None
+    kw = ("财报", "业绩", "营收", "指引", "超预期", "预增", "扭亏", "利润")
+    for n in news or []:
+        hits = n.get("hits") or []
+        if not any(name in str(h) or str(h) in name for h in hits):
+            continue
+        age = hours_since(n.get("time"))
+        if age < 0 or age > 24:
+            continue
+        txt = (n.get("title") or "") + " " + (n.get("text") or "")
+        if any(k in txt for k in kw):
+            return (n.get("title") or "")[:14]
+    return None
 
 
 def _tech(code):
@@ -92,11 +144,17 @@ def _tech(code):
     日K 结构 = (date, open, close, high, low, vol)，取自本地 multi-market/server.py，
     与服务端同源，只读取数、不写回任何数据。
 
+    2026-12-18：美股日K 末根永远落后一场（北京日盘中/美东盘中腾讯日K 当日不更新），
+    量比一直被标「不可信」，R24 双确认与 R5 核验在 us 永不成立。改为：us 用腾讯实时
+    行情 volume/(前5日均量×已开市时间占比) 算量比，现价代入 ret20/均线/新高；
+    实时行情取不到时回退原日K 口径。A股保持原口径不变。
+
     返回 dict 或 None（取不到数据时）。字段：
       ret20/pct   20日涨幅%、当日涨幅%
       volRatio    当日成交量 / 前 5 个交易日均量（R24 阈值 1.2）
       ma5/ma10/ma20  均线值；bull = ma5>ma10>ma20（R1「多头排列」）
       newHigh20   收盘价是否 >= 近 20 日收盘最高（R1「20日新高」）
+      dd20        现价距近 20 日收盘高点的回撤%（R40 阈值 ≥15%）
       date        最后一根 K 的日期（盘中若非当日，stale=True，量比不可信）
     """
     if code in _TECH_CACHE:
@@ -123,9 +181,40 @@ def _tech(code):
                 "ma5": ma(5), "ma10": ma(10), "ma20": ma(20),
                 "bull": ma(5) > ma(10) > ma(20),
                 "newHigh20": c[-1] >= max(c[-20:]),
+                "dd20": (c[-1] / max(c[-20:]) - 1) * 100,
                 "date": bars[-1][0],
                 "stale": bars[-1][0] != datetime.date.today().strftime("%Y-%m-%d"),
             }
+            if code.startswith("us"):
+                q = _live_quote(code)
+                if q and q.get("ts") and q["price"] > 0 and q["vol"] > 0:
+                    qd = q["ts"][:10]
+                    et = _et_now()
+                    hm = et.hour * 60 + et.minute
+                    today = et.strftime("%Y-%m-%d")
+                    if qd == today:
+                        # 常规时段 9:30–16:00（570–960 分钟）：量比按已开市时间折算，前 20 分钟设下限
+                        frac = max((hm - 570) / 390.0, 0.05) if 570 <= hm < 960 else 1.0
+                    elif hm < 570:
+                        frac = 1.0        # 盘前：行情为上一场收盘，完整日量比有效
+                    else:
+                        frac = None       # 行情滞后不止一场，放弃
+                    prior = [b[5] for b in bars if b[0] < qd][-5:]
+                    if frac and len(prior) == 5 and sum(prior) > 0:
+                        closes = [b[2] for b in bars if b[0] < qd] + [q["price"]]
+                        if len(closes) >= 21:
+                            ma = lambda n: sum(closes[-n:]) / n
+                            val.update({
+                                "ret20": (closes[-1] / closes[-21] - 1) * 100,
+                                "pct": q["pct"],
+                                "volRatio": q["vol"] / (sum(prior) / 5.0 * frac),
+                                "ma5": ma(5), "ma10": ma(10), "ma20": ma(20),
+                                "bull": ma(5) > ma(10) > ma(20),
+                                "newHigh20": closes[-1] >= max(closes[-20:]),
+                                "dd20": (closes[-1] / max(closes[-20:]) - 1) * 100,
+                                "date": qd,
+                                "stale": not (qd == today or hm < 570),
+                            })
     except Exception:
         val = None
     _TECH_CACHE[code] = val
@@ -299,13 +388,19 @@ def cycle(accounts, dry):
             # 2026-12-10：补量比/均线/20日新高，R24 与 R1 不再因缺数被迫按触发处理。
             _t = _tech(p.get("code") or "")
             if _t:
+                trs = "｜20日%+.0f%%｜日%+.1f%%" % (_t["ret20"], _t["pct"])
                 trs += "｜量比%s%s｜%s｜20日新高%s" % (
                     ("%.2f" % _t["volRatio"]) if _t["volRatio"] else "-",
                     "（日K滞后，量比不可信）" if _t["stale"] else "",
                     "多头排列" if _t["bull"] else "均线非多头",
                     "是" if _t["newHigh20"] else "否")
+                if (p.get("code") or "").startswith("us"):
+                    trs += "｜距20日高%+.0f%%" % _t.get("dd20", 0)
             else:
                 trs += "｜量比-｜均线-"
+            _cat = _earnings_news(p, s.get("news"))
+            if _cat:
+                trs += "｜业绩快讯:%s" % _cat
             print("   %-10s %-8s %s%s｜delta %s%s｜等 %sh｜初审 %s%s｜%s" % (
                 p.get("code"), (p.get("name") or "")[:8], p.get("direction"), _pri,
                 ("%.1f" % (p.get("delta") or 0)), trs,

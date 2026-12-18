@@ -86,15 +86,48 @@ def _next_weekday(d):
 
 # ---------------------------------------------------------------- 熔断
 
+def _cap_close_window(until, account):
+    """熔断截止落在收盘前 30 分钟内 → 提前到收盘前 30 分钟（2026-12-18）。
+    依据：12-17 cnc 冷却至 14:44:49，13:39 / 14:42 两轮复核时冷却未到期，
+    到期后至收盘无新评审轮次 → 当日 0 成交；改后当日最后一轮即按已解禁处理。
+    shortcut: us 按冬令时 05:00（北京）收盘，夏令时未区分，届时再升级。"""
+    close = 5 * 60 if account == "us" else 15 * 60
+    w = close - 30
+    um = until.hour * 60 + until.minute
+    if w <= um < close:
+        return until.replace(hour=w // 60, minute=w % 60, second=0)
+    return until
+
+
 def _terminal_events(s):
     """把卖出成交按 (code, 日期) 聚合成「终局事件」。
 
     同票同日分批卖出在原 skill 里算一个 thesis 的终局；这里若不聚合，
     一次分三笔卖出的止损会把连亏计数虚增到 3。pnl 缺失/非有限值的记录
     单独收集，触发 fail-closed。
+
+    2026-12-18：同时标注单笔平均亏损幅度（pnlPct）与是否全仓离场（full_exit），
+    连亏只统计「全仓离场且亏损≥1%」的终局事件；部分减仓（浮亏减半/超配减仓/
+    R23 减半）与 <1% 的微亏（移动止盈近乎打平）不计连亏、不重置冷却起点。
+    依据：12-02~12-18 快照回放（_audit_tmp/_cb_sim_1218.py）。
     """
+    trades = sorted([t for t in (s.get("trades") or []) if t.get("time")],
+                    key=lambda x: x["time"])
+    # 反向走一遍流水，还原每笔卖出后的剩余持股，用于判定全仓还是部分离场
+    remain = {h.get("code"): h.get("shares", 0)
+              for h in (s.get("holdings") or []) if h.get("shares", 0) > 0}
+    after = {}
+    for i in range(len(trades) - 1, -1, -1):
+        t = trades[i]
+        code = t.get("code") or ""
+        cur = remain.get(code, 0)
+        if t.get("side") == "卖出":
+            after[i] = cur
+            remain[code] = cur + (t.get("qty") or 0)
+        elif t.get("side") == "买入":
+            remain[code] = max(0, cur - (t.get("qty") or 0))
     groups, bad = {}, []
-    for t in (s.get("trades") or []):
+    for i, t in enumerate(trades):
         if t.get("side") != "卖出":
             continue
         pnl = t.get("pnl")
@@ -107,11 +140,17 @@ def _terminal_events(s):
         key = (code, tm[:10])
         g = groups.setdefault(key, {"code": code, "name": t.get("name"),
                                     "date": tm[:10], "pnl": 0.0,
-                                    "last_time": tm, "legs": 0})
+                                    "last_time": tm, "legs": 0,
+                                    "pctSum": 0.0, "sharesAfter": 0})
         g["pnl"] += float(pnl)
         g["legs"] += 1
+        g["pctSum"] += float(t.get("pnlPct") or 0.0)
+        g["sharesAfter"] = max(g["sharesAfter"], after.get(i, 0))
         if tm > g["last_time"]:
             g["last_time"] = tm
+    for g in groups.values():
+        g["pnlPct"] = g["pctSum"] / max(1, g["legs"])
+        g["full_exit"] = g["sharesAfter"] == 0
     return sorted(groups.values(), key=lambda x: x["last_time"]), bad
 
 
@@ -179,6 +218,9 @@ def circuit_breaker(s, cfg=None, as_of=None):
     streak, last_loss = 0, None
     for e in reversed(evs):
         if e["pnl"] < 0:
+            # 2026-12-18：部分减仓与 <1% 微亏不计连亏（不计数，也不重置冷却起点）
+            if not e["full_exit"] or abs(e["pnlPct"]) < 1.0:
+                continue
             streak += 1
             if last_loss is None:
                 last_loss = e
@@ -206,6 +248,7 @@ def circuit_breaker(s, cfg=None, as_of=None):
         except ValueError:
             lt = now
         until = lt + datetime.timedelta(hours=cfg["cooldown_hours"])
+        until = _cap_close_window(until, s.get("account") or "")
         add("losing_streak_cooldown", cfg["losing_streak_n"], streak,
             until.isoformat(timespec="seconds"),
             "连续 %d 个终局亏损事件，最近一次离场 %s（%s %.0f 元）"
