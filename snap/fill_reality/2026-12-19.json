@@ -1,0 +1,1508 @@
+{
+ "at": "2026-12-20 10:15:37",
+ "accounts": {
+  "us": {
+   "account": "us",
+   "summary": {
+    "trades": 135,
+    "violations": 0,
+    "warnings": 27,
+    "byKind": {},
+    "warnByKind": {
+     "price_out": 27
+    }
+   },
+   "violations": [],
+   "warnings": [
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usSHOP",
+     "name": "Shopify",
+     "time": "2026-10-12 00:50:45",
+     "side": "买入",
+     "qty": 75,
+     "price": 170.85,
+     "detail": "成交价 170.850 在当日区间 [172.94, 180.88] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usAMD",
+     "name": "超威半导体",
+     "time": "2026-10-12 00:52:01",
+     "side": "买入",
+     "qty": 10,
+     "price": 608.1,
+     "detail": "成交价 608.100 在当日区间 [586.54, 601.77] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usAMD",
+     "name": "超威半导体",
+     "time": "2026-10-12 01:53:09",
+     "side": "买入",
+     "qty": 7,
+     "price": 608.1,
+     "detail": "成交价 608.100 在当日区间 [586.54, 601.77] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usSHOP",
+     "name": "Shopify",
+     "time": "2026-10-12 01:53:18",
+     "side": "买入",
+     "qty": 17,
+     "price": 170.85,
+     "detail": "成交价 170.850 在当日区间 [172.94, 180.88] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usPLTR",
+     "name": "Palantir",
+     "time": "2026-10-15 00:38:58",
+     "side": "买入",
+     "qty": 6,
+     "price": 203.35,
+     "detail": "成交价 203.350 在当日区间 [192.60, 200.91] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usNET",
+     "name": "Cloudflare",
+     "time": "2026-10-15 01:42:39",
+     "side": "卖出",
+     "qty": 8,
+     "price": 329.18,
+     "detail": "成交价 329.180 在当日区间 [305.01, 317.24] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usAMGN",
+     "name": "安进",
+     "time": "2026-10-16 00:26:53",
+     "side": "买入",
+     "qty": 9,
+     "price": 440.09,
+     "detail": "成交价 440.090 在当日区间 [431.39, 438.82] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usABNB",
+     "name": "爱彼迎",
+     "time": "2026-10-23 00:39:26",
+     "side": "买入",
+     "qty": 13,
+     "price": 175.29,
+     "detail": "成交价 175.290 在当日区间 [171.50, 174.49] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usMA",
+     "name": "万事达",
+     "time": "2026-11-06 00:18:20",
+     "side": "买入",
+     "qty": 7,
+     "price": 663.2,
+     "detail": "成交价 663.200 在当日区间 [638.01, 659.59] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usV",
+     "name": "Visa",
+     "time": "2026-11-06 00:18:20",
+     "side": "买入",
+     "qty": 14,
+     "price": 429.97,
+     "detail": "成交价 429.970 在当日区间 [412.75, 424.15] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usAMGN",
+     "name": "安进",
+     "time": "2026-11-06 01:23:32",
+     "side": "买入",
+     "qty": 7,
+     "price": 466.33,
+     "detail": "成交价 466.330 在当日区间 [447.04, 462.91] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usLLY",
+     "name": "礼来",
+     "time": "2026-11-06 01:23:32",
+     "side": "买入",
+     "qty": 3,
+     "price": 1382.75,
+     "detail": "成交价 1382.750 在当日区间 [1333.22, 1377.28] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usABNB",
+     "name": "爱彼迎",
+     "time": "2026-11-10 00:39:19",
+     "side": "卖出",
+     "qty": 7,
+     "price": 193.18,
+     "detail": "成交价 193.180 在当日区间 [184.05, 190.26] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usABNB",
+     "name": "爱彼迎",
+     "time": "2026-11-10 01:42:26",
+     "side": "卖出",
+     "qty": 3,
+     "price": 193.8,
+     "detail": "成交价 193.800 在当日区间 [184.05, 190.26] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usABNB",
+     "name": "爱彼迎",
+     "time": "2026-11-10 01:43:33",
+     "side": "卖出",
+     "qty": 4,
+     "price": 193.81,
+     "detail": "成交价 193.810 在当日区间 [184.05, 190.26] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usMRNA",
+     "name": "莫德纳",
+     "time": "2026-11-12 00:11:50",
+     "side": "卖出",
+     "qty": 19,
+     "price": 246.32,
+     "detail": "成交价 246.320 在当日区间 [229.69, 245.37] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usINTU",
+     "name": "财捷",
+     "time": "2026-11-18 00:04:53",
+     "side": "卖出",
+     "qty": 50,
+     "price": 324.47,
+     "detail": "成交价 324.470 在当日区间 [311.29, 322.00] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usCMCSA",
+     "name": "康卡斯特",
+     "time": "2026-11-18 01:08:05",
+     "side": "买入",
+     "qty": 187,
+     "price": 25.78,
+     "detail": "成交价 25.780 在当日区间 [24.99, 25.53] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usAMGN",
+     "name": "安进",
+     "time": "2026-11-18 04:15:08",
+     "side": "卖出",
+     "qty": 38,
+     "price": 456.54,
+     "detail": "成交价 456.540 在当日区间 [441.63, 455.09] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usCMCSA",
+     "name": "康卡斯特",
+     "time": "2026-11-19 00:50:42",
+     "side": "买入",
+     "qty": 289,
+     "price": 25.33,
+     "detail": "成交价 25.330 在当日区间 [24.71, 25.10] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usBLK",
+     "name": "贝莱德",
+     "time": "2026-11-20 01:10:25",
+     "side": "卖出",
+     "qty": 2,
+     "price": 1146.58,
+     "detail": "成交价 1146.580 在当日区间 [1095.09, 1144.28] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usDIS",
+     "name": "迪士尼",
+     "time": "2026-12-01 02:01:10",
+     "side": "买入",
+     "qty": 16,
+     "price": 127.66,
+     "detail": "成交价 127.660 在当日区间 [128.03, 131.59] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usPEP",
+     "name": "百事可乐",
+     "time": "2026-12-08 02:39:26",
+     "side": "卖出",
+     "qty": 29,
+     "price": 138.07,
+     "detail": "成交价 138.070 在当日区间 [136.23, 137.62] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usLOW",
+     "name": "劳氏",
+     "time": "2026-12-09 01:37:35",
+     "side": "卖出",
+     "qty": 22,
+     "price": 229.75,
+     "detail": "成交价 229.750 在当日区间 [230.40, 235.47] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usLMT",
+     "name": "洛克希德马丁",
+     "time": "2026-12-16 00:37:43",
+     "side": "卖出",
+     "qty": 3,
+     "price": 600.5,
+     "detail": "成交价 600.500 在当日区间 [570.26, 581.09] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usCMCSA",
+     "name": "康卡斯特",
+     "time": "2026-12-16 01:37:38",
+     "side": "卖出",
+     "qty": 454,
+     "price": 25.72,
+     "detail": "成交价 25.720 在当日区间 [24.94, 25.63] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "us",
+     "code": "usLMT",
+     "name": "洛克希德马丁",
+     "time": "2026-12-16 05:38:42",
+     "side": "卖出",
+     "qty": 3,
+     "price": 588.22,
+     "detail": "成交价 588.220 在当日区间 [570.26, 581.09] 外"
+    }
+   ]
+  },
+  "cn_conservative": {
+   "account": "cn_conservative",
+   "summary": {
+    "trades": 74,
+    "violations": 36,
+    "warnings": 13,
+    "byKind": {
+     "lot_size": 36
+    },
+    "warnByKind": {
+     "price_out": 13
+    }
+   },
+   "violations": [
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz002074",
+     "name": "国轩高科",
+     "time": "2026-10-13 10:21:45",
+     "side": "买入",
+     "qty": 703,
+     "price": 28.41,
+     "detail": "买入 703 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz001318",
+     "name": "阳光乳业",
+     "time": "2026-10-14 09:47:15",
+     "side": "买入",
+     "qty": 1037,
+     "price": 15.43,
+     "detail": "买入 1037 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz001318",
+     "name": "阳光乳业",
+     "time": "2026-10-15 10:58:39",
+     "side": "买入",
+     "qty": 743,
+     "price": 16.97,
+     "detail": "买入 743 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh601728",
+     "name": "中国电信",
+     "time": "2026-10-19 09:33:41",
+     "side": "买入",
+     "qty": 1512,
+     "price": 6.8,
+     "detail": "买入 1512 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh605189",
+     "name": "富春染织",
+     "time": "2026-10-21 13:55:50",
+     "side": "买入",
+     "qty": 649,
+     "price": 16.36,
+     "detail": "买入 649 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh601728",
+     "name": "中国电信",
+     "time": "2026-10-21 13:55:50",
+     "side": "买入",
+     "qty": 1992,
+     "price": 6.66,
+     "detail": "买入 1992 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz002085",
+     "name": "万丰奥威",
+     "time": "2026-10-22 09:40:02",
+     "side": "买入",
+     "qty": 1172,
+     "price": 10.38,
+     "detail": "买入 1172 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh601939",
+     "name": "建设银行",
+     "time": "2026-10-22 13:57:43",
+     "side": "买入",
+     "qty": 832,
+     "price": 11.7,
+     "detail": "买入 832 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz300760",
+     "name": "迈瑞医疗",
+     "time": "2026-10-26 09:57:31",
+     "side": "买入",
+     "qty": 54,
+     "price": 181.85,
+     "detail": "买入 54 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh601088",
+     "name": "中国神华",
+     "time": "2026-10-26 13:14:24",
+     "side": "买入",
+     "qty": 162,
+     "price": 49.1,
+     "detail": "买入 162 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz002352",
+     "name": "顺丰控股",
+     "time": "2026-10-26 14:17:27",
+     "side": "买入",
+     "qty": 198,
+     "price": 32.34,
+     "detail": "买入 198 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-10-27 10:24:58",
+     "side": "买入",
+     "qty": 178,
+     "price": 28.71,
+     "detail": "买入 178 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz000559",
+     "name": "万向钱潮",
+     "time": "2026-10-27 10:25:00",
+     "side": "买入",
+     "qty": 333,
+     "price": 12.3,
+     "detail": "买入 333 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh601939",
+     "name": "建设银行",
+     "time": "2026-10-27 13:31:20",
+     "side": "买入",
+     "qty": 278,
+     "price": 11.81,
+     "detail": "买入 278 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz000559",
+     "name": "万向钱潮",
+     "time": "2026-10-28 10:25:17",
+     "side": "买入",
+     "qty": 199,
+     "price": 13.18,
+     "detail": "买入 199 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh601939",
+     "name": "建设银行",
+     "time": "2026-10-28 14:40:08",
+     "side": "买入",
+     "qty": 178,
+     "price": 11.77,
+     "detail": "买入 178 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh601088",
+     "name": "中国神华",
+     "time": "2026-10-30 09:38:26",
+     "side": "买入",
+     "qty": 70,
+     "price": 51.69,
+     "detail": "买入 70 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz000333",
+     "name": "美的集团",
+     "time": "2026-10-30 14:29:24",
+     "side": "买入",
+     "qty": 32,
+     "price": 89.13,
+     "detail": "买入 32 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh600111",
+     "name": "北方稀土",
+     "time": "2026-11-05 10:45:27",
+     "side": "买入",
+     "qty": 212,
+     "price": 37.17,
+     "detail": "买入 212 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz002311",
+     "name": "海大集团",
+     "time": "2026-11-06 11:10:17",
+     "side": "买入",
+     "qty": 161,
+     "price": 49.16,
+     "detail": "买入 161 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz300760",
+     "name": "迈瑞医疗",
+     "time": "2026-11-06 14:26:25",
+     "side": "买入",
+     "qty": 27,
+     "price": 184.16,
+     "detail": "买入 27 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh600031",
+     "name": "三一重工",
+     "time": "2026-11-06 14:26:25",
+     "side": "买入",
+     "qty": 326,
+     "price": 19.55,
+     "detail": "买入 326 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz300015",
+     "name": "爱尔眼科",
+     "time": "2026-11-12 13:08:36",
+     "side": "买入",
+     "qty": 623,
+     "price": 8.68,
+     "detail": "买入 623 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz000333",
+     "name": "美的集团",
+     "time": "2026-11-16 13:30:06",
+     "side": "买入",
+     "qty": 76,
+     "price": 91.88,
+     "detail": "买入 76 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh601088",
+     "name": "中国神华",
+     "time": "2026-11-26 11:13:51",
+     "side": "买入",
+     "qty": 189,
+     "price": 52.5,
+     "detail": "买入 189 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh688169",
+     "name": "石头科技",
+     "time": "2026-11-30 09:41:57",
+     "side": "买入",
+     "qty": 86,
+     "price": 136.4,
+     "detail": "买入 86 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh688018",
+     "name": "乐鑫科技",
+     "time": "2026-11-30 14:21:30",
+     "side": "买入",
+     "qty": 54,
+     "price": 175.79,
+     "detail": "买入 54 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh601628",
+     "name": "中国人寿",
+     "time": "2026-12-01 09:32:55",
+     "side": "买入",
+     "qty": 226,
+     "price": 36.98,
+     "detail": "买入 226 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz002179",
+     "name": "中航光电",
+     "time": "2026-12-02 09:39:44",
+     "side": "买入",
+     "qty": 185,
+     "price": 36.02,
+     "detail": "买入 185 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh600809",
+     "name": "山西汾酒",
+     "time": "2026-12-02 10:58:06",
+     "side": "买入",
+     "qty": 50,
+     "price": 139.94,
+     "detail": "买入 50 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sz002065",
+     "name": "东华软件",
+     "time": "2026-12-07 09:51:47",
+     "side": "买入",
+     "qty": 1361,
+     "price": 7.84,
+     "detail": "买入 1361 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh600809",
+     "name": "山西汾酒",
+     "time": "2026-12-07 13:39:04",
+     "side": "买入",
+     "qty": 64,
+     "price": 155.65,
+     "detail": "买入 64 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-12-08 09:43:23",
+     "side": "买入",
+     "qty": 230,
+     "price": 34.72,
+     "detail": "买入 230 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh603195",
+     "name": "公牛集团",
+     "time": "2026-12-08 09:43:23",
+     "side": "买入",
+     "qty": 234,
+     "price": 42.76,
+     "detail": "买入 234 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh600570",
+     "name": "恒生电子",
+     "time": "2026-12-10 14:48:56",
+     "side": "买入",
+     "qty": 305,
+     "price": 23.64,
+     "detail": "买入 305 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_conservative",
+     "code": "sh600570",
+     "name": "恒生电子",
+     "time": "2026-12-14 10:51:27",
+     "side": "买入",
+     "qty": 306,
+     "price": 23.51,
+     "detail": "买入 306 股非 100 整数倍"
+    }
+   ],
+   "warnings": [
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh601939",
+     "name": "建设银行",
+     "time": "2026-10-22 13:57:43",
+     "side": "买入",
+     "qty": 832,
+     "price": 11.7,
+     "detail": "成交价 11.700 在当日区间 [11.16, 11.54] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-10-27 10:24:58",
+     "side": "买入",
+     "qty": 178,
+     "price": 28.71,
+     "detail": "成交价 28.710 在当日区间 [27.91, 28.54] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh601939",
+     "name": "建设银行",
+     "time": "2026-10-27 13:31:20",
+     "side": "买入",
+     "qty": 278,
+     "price": 11.81,
+     "detail": "成交价 11.810 在当日区间 [11.27, 11.65] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh601939",
+     "name": "建设银行",
+     "time": "2026-10-28 14:40:08",
+     "side": "买入",
+     "qty": 178,
+     "price": 11.77,
+     "detail": "成交价 11.770 在当日区间 [11.39, 11.67] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-11-05 09:33:52",
+     "side": "卖出",
+     "qty": 89,
+     "price": 31.13,
+     "detail": "成交价 31.130 在当日区间 [30.14, 30.88] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-11-05 09:40:31",
+     "side": "卖出",
+     "qty": 44,
+     "price": 31.13,
+     "detail": "成交价 31.130 在当日区间 [30.14, 30.88] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-11-05 13:48:52",
+     "side": "卖出",
+     "qty": 22,
+     "price": 31.14,
+     "detail": "成交价 31.140 在当日区间 [30.14, 30.88] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-11-05 14:50:24",
+     "side": "卖出",
+     "qty": 11,
+     "price": 31.04,
+     "detail": "成交价 31.040 在当日区间 [30.14, 30.88] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-11-06 09:56:56",
+     "side": "卖出",
+     "qty": 3,
+     "price": 31.46,
+     "detail": "成交价 31.460 在当日区间 [30.43, 31.23] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-11-06 11:09:14",
+     "side": "卖出",
+     "qty": 1,
+     "price": 31.43,
+     "detail": "成交价 31.430 在当日区间 [30.43, 31.23] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-11-06 13:12:41",
+     "side": "卖出",
+     "qty": 1,
+     "price": 31.41,
+     "detail": "成交价 31.410 在当日区间 [30.43, 31.23] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-11-06 13:14:11",
+     "side": "卖出",
+     "qty": 1,
+     "price": 31.38,
+     "detail": "成交价 31.380 在当日区间 [30.43, 31.23] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_conservative",
+     "code": "sh601939",
+     "name": "建设银行",
+     "time": "2026-11-26 09:43:08",
+     "side": "卖出",
+     "qty": 1288,
+     "price": 12.7,
+     "detail": "成交价 12.700 在当日区间 [12.25, 12.56] 外"
+    }
+   ]
+  },
+  "cn_aggressive": {
+   "account": "cn_aggressive",
+   "summary": {
+    "trades": 103,
+    "violations": 50,
+    "warnings": 6,
+    "byKind": {
+     "lot_size": 50
+    },
+    "warnByKind": {
+     "price_out": 6
+    }
+   },
+   "violations": [
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002074",
+     "name": "国轩高科",
+     "time": "2026-10-13 10:22:57",
+     "side": "买入",
+     "qty": 801,
+     "price": 28.4,
+     "detail": "买入 801 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz000002",
+     "name": "万科A",
+     "time": "2026-10-13 10:22:57",
+     "side": "买入",
+     "qty": 9283,
+     "price": 3.77,
+     "detail": "买入 9283 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh601088",
+     "name": "中国神华",
+     "time": "2026-10-13 10:22:58",
+     "side": "买入",
+     "qty": 125,
+     "price": 49.69,
+     "detail": "买入 125 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh601288",
+     "name": "农业银行",
+     "time": "2026-10-13 10:22:58",
+     "side": "买入",
+     "qty": 1327,
+     "price": 7.24,
+     "detail": "买入 1327 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh601398",
+     "name": "工商银行",
+     "time": "2026-10-13 10:22:58",
+     "side": "买入",
+     "qty": 1744,
+     "price": 8.48,
+     "detail": "买入 1744 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh601919",
+     "name": "中远海控",
+     "time": "2026-10-14 09:36:51",
+     "side": "买入",
+     "qty": 154,
+     "price": 17.11,
+     "detail": "买入 154 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz000002",
+     "name": "万科A",
+     "time": "2026-10-14 09:36:51",
+     "side": "买入",
+     "qty": 1122,
+     "price": 3.63,
+     "detail": "买入 1122 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz001318",
+     "name": "阳光乳业",
+     "time": "2026-10-14 10:58:06",
+     "side": "买入",
+     "qty": 73,
+     "price": 15.43,
+     "detail": "买入 73 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002074",
+     "name": "国轩高科",
+     "time": "2026-10-14 10:58:06",
+     "side": "买入",
+     "qty": 61,
+     "price": 27.96,
+     "detail": "买入 61 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002640",
+     "name": "跨境通",
+     "time": "2026-10-14 13:02:39",
+     "side": "买入",
+     "qty": 194,
+     "price": 3.8,
+     "detail": "买入 194 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh601985",
+     "name": "中国核电",
+     "time": "2026-10-14 14:05:32",
+     "side": "买入",
+     "qty": 50,
+     "price": 9.42,
+     "detail": "买入 50 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz001318",
+     "name": "阳光乳业",
+     "time": "2026-10-15 09:44:52",
+     "side": "买入",
+     "qty": 12,
+     "price": 16.97,
+     "detail": "买入 12 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh603466",
+     "name": "风语筑",
+     "time": "2026-10-15 09:44:52",
+     "side": "买入",
+     "qty": 23,
+     "price": 13.15,
+     "detail": "买入 23 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz000002",
+     "name": "万科A",
+     "time": "2026-10-15 10:58:40",
+     "side": "买入",
+     "qty": 37,
+     "price": 3.67,
+     "detail": "买入 37 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002640",
+     "name": "跨境通",
+     "time": "2026-10-15 10:58:42",
+     "side": "买入",
+     "qty": 23,
+     "price": 3.86,
+     "detail": "买入 23 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh600506",
+     "name": "统一股份",
+     "time": "2026-10-28 10:25:19",
+     "side": "买入",
+     "qty": 457,
+     "price": 17.45,
+     "detail": "买入 457 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz000559",
+     "name": "万向钱潮",
+     "time": "2026-10-28 11:27:45",
+     "side": "买入",
+     "qty": 255,
+     "price": 13.18,
+     "detail": "买入 255 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh603280",
+     "name": "南方路机",
+     "time": "2026-10-28 11:27:45",
+     "side": "买入",
+     "qty": 185,
+     "price": 28.02,
+     "detail": "买入 185 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002249",
+     "name": "大洋电机",
+     "time": "2026-10-28 13:31:32",
+     "side": "买入",
+     "qty": 270,
+     "price": 8.11,
+     "detail": "买入 270 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz000559",
+     "name": "万向钱潮",
+     "time": "2026-10-29 09:47:09",
+     "side": "买入",
+     "qty": 646,
+     "price": 13.28,
+     "detail": "买入 646 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002249",
+     "name": "大洋电机",
+     "time": "2026-10-29 09:47:10",
+     "side": "买入",
+     "qty": 674,
+     "price": 8.28,
+     "detail": "买入 674 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz300760",
+     "name": "迈瑞医疗",
+     "time": "2026-10-29 10:50:34",
+     "side": "买入",
+     "qty": 20,
+     "price": 178.66,
+     "detail": "买入 20 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh601088",
+     "name": "中国神华",
+     "time": "2026-10-29 10:50:36",
+     "side": "买入",
+     "qty": 46,
+     "price": 51.21,
+     "detail": "买入 46 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz300760",
+     "name": "迈瑞医疗",
+     "time": "2026-10-30 09:38:27",
+     "side": "买入",
+     "qty": 35,
+     "price": 177.33,
+     "detail": "买入 35 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh601398",
+     "name": "工商银行",
+     "time": "2026-10-30 09:38:29",
+     "side": "买入",
+     "qty": 566,
+     "price": 8.73,
+     "detail": "买入 566 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz000568",
+     "name": "泸州老窖",
+     "time": "2026-10-30 14:29:26",
+     "side": "买入",
+     "qty": 50,
+     "price": 77.07,
+     "detail": "买入 50 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh600809",
+     "name": "山西汾酒",
+     "time": "2026-10-30 14:29:27",
+     "side": "买入",
+     "qty": 20,
+     "price": 127.09,
+     "detail": "买入 20 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh603466",
+     "name": "风语筑",
+     "time": "2026-11-05 13:50:41",
+     "side": "买入",
+     "qty": 313,
+     "price": 13.72,
+     "detail": "买入 313 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz000568",
+     "name": "泸州老窖",
+     "time": "2026-11-05 13:50:41",
+     "side": "买入",
+     "qty": 80,
+     "price": 81.12,
+     "detail": "买入 80 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-11-06 13:14:13",
+     "side": "买入",
+     "qty": 101,
+     "price": 31.38,
+     "detail": "买入 101 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002241",
+     "name": "歌尔股份",
+     "time": "2026-11-12 13:08:38",
+     "side": "买入",
+     "qty": 150,
+     "price": 24.91,
+     "detail": "买入 150 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz000559",
+     "name": "万向钱潮",
+     "time": "2026-11-12 13:08:39",
+     "side": "买入",
+     "qty": 186,
+     "price": 13.09,
+     "detail": "买入 186 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz001308",
+     "name": "康冠科技",
+     "time": "2026-11-16 11:25:05",
+     "side": "买入",
+     "qty": 305,
+     "price": 21.21,
+     "detail": "买入 305 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh603466",
+     "name": "风语筑",
+     "time": "2026-11-16 11:25:06",
+     "side": "买入",
+     "qty": 265,
+     "price": 15.88,
+     "detail": "买入 265 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh600690",
+     "name": "海尔智家",
+     "time": "2026-11-19 10:29:08",
+     "side": "买入",
+     "qty": 324,
+     "price": 22.98,
+     "detail": "买入 324 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh600941",
+     "name": "中国移动",
+     "time": "2026-11-23 10:15:33",
+     "side": "买入",
+     "qty": 101,
+     "price": 107.66,
+     "detail": "买入 101 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh601021",
+     "name": "春秋航空",
+     "time": "2026-11-24 14:26:18",
+     "side": "买入",
+     "qty": 266,
+     "price": 45.6,
+     "detail": "买入 266 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh688169",
+     "name": "石头科技",
+     "time": "2026-11-27 13:47:35",
+     "side": "买入",
+     "qty": 101,
+     "price": 141.28,
+     "detail": "买入 101 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh600814",
+     "name": "杭州解百",
+     "time": "2026-11-30 13:06:05",
+     "side": "买入",
+     "qty": 1182,
+     "price": 9.92,
+     "detail": "买入 1182 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002077",
+     "name": "大港股份",
+     "time": "2026-11-30 14:21:33",
+     "side": "买入",
+     "qty": 345,
+     "price": 14.41,
+     "detail": "买入 345 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh688018",
+     "name": "乐鑫科技",
+     "time": "2026-11-30 14:21:33",
+     "side": "买入",
+     "qty": 43,
+     "price": 175.79,
+     "detail": "买入 43 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002179",
+     "name": "中航光电",
+     "time": "2026-12-02 09:39:46",
+     "side": "买入",
+     "qty": 289,
+     "price": 36.02,
+     "detail": "买入 289 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002236",
+     "name": "大华股份",
+     "time": "2026-12-02 14:22:59",
+     "side": "买入",
+     "qty": 525,
+     "price": 14.79,
+     "detail": "买入 525 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002179",
+     "name": "中航光电",
+     "time": "2026-12-03 11:23:33",
+     "side": "买入",
+     "qty": 203,
+     "price": 36.55,
+     "detail": "买入 203 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh603500",
+     "name": "祥和实业",
+     "time": "2026-12-04 10:35:05",
+     "side": "买入",
+     "qty": 485,
+     "price": 11.82,
+     "detail": "买入 485 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh601919",
+     "name": "中远海控",
+     "time": "2026-12-07 10:39:15",
+     "side": "买入",
+     "qty": 427,
+     "price": 18.08,
+     "detail": "买入 427 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh603288",
+     "name": "海天味业",
+     "time": "2026-12-07 14:49:47",
+     "side": "买入",
+     "qty": 244,
+     "price": 36.8,
+     "detail": "买入 244 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-12-07 14:49:48",
+     "side": "买入",
+     "qty": 167,
+     "price": 34.81,
+     "detail": "买入 167 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sh600570",
+     "name": "恒生电子",
+     "time": "2026-12-08 14:55:08",
+     "side": "买入",
+     "qty": 162,
+     "price": 23.46,
+     "detail": "买入 162 股非 100 整数倍"
+    },
+    {
+     "kind": "lot_size",
+     "account": "cn_aggressive",
+     "code": "sz002226",
+     "name": "江南化工",
+     "time": "2026-12-10 09:47:37",
+     "side": "买入",
+     "qty": 490,
+     "price": 6.02,
+     "detail": "买入 490 股非 100 整数倍"
+    }
+   ],
+   "warnings": [
+    {
+     "kind": "price_out",
+     "account": "cn_aggressive",
+     "code": "sh601088",
+     "name": "中国神华",
+     "time": "2026-10-13 10:22:58",
+     "side": "买入",
+     "qty": 125,
+     "price": 49.69,
+     "detail": "成交价 49.690 在当日区间 [48.12, 48.88] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_aggressive",
+     "code": "sh601288",
+     "name": "农业银行",
+     "time": "2026-10-13 10:22:58",
+     "side": "买入",
+     "qty": 1327,
+     "price": 7.24,
+     "detail": "成交价 7.240 在当日区间 [7.06, 7.14] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_aggressive",
+     "code": "sh601398",
+     "name": "工商银行",
+     "time": "2026-10-13 10:22:58",
+     "side": "买入",
+     "qty": 1744,
+     "price": 8.48,
+     "detail": "成交价 8.480 在当日区间 [8.27, 8.37] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_aggressive",
+     "code": "sh601919",
+     "name": "中远海控",
+     "time": "2026-10-14 09:36:51",
+     "side": "买入",
+     "qty": 154,
+     "price": 17.11,
+     "detail": "成交价 17.110 在当日区间 [16.62, 17.04] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_aggressive",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-11-06 13:14:13",
+     "side": "买入",
+     "qty": 101,
+     "price": 31.38,
+     "detail": "成交价 31.380 在当日区间 [30.43, 31.23] 外"
+    },
+    {
+     "kind": "price_out",
+     "account": "cn_aggressive",
+     "code": "sh600887",
+     "name": "伊利股份",
+     "time": "2026-12-07 14:49:48",
+     "side": "买入",
+     "qty": 167,
+     "price": 34.81,
+     "detail": "成交价 34.810 在当日区间 [32.85, 34.53] 外"
+    }
+   ]
+  }
+ }
+}

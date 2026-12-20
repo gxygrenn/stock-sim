@@ -74,6 +74,10 @@ def _parse_prompt(path):
             "amendment_count": len(set(dates)),
             "trigger": trig[:400],
             "evidence": ev[:400],
+            # 2026-12-20（借鉴 Vibe-Trading memory/store.py 的 source 隔离）：内容指纹
+            "content_sha": hashlib.sha1(
+                " ".join((title + " " + body).split()).encode("utf-8")
+            ).hexdigest()[:12],
         }
     return entries, text
 
@@ -107,8 +111,12 @@ def build(prompt_path, review_days, as_of=None):
     today = as_of or datetime.date.today()
     old = load_ledger() or {"rules": {}, "history": []}
     rules = {}
+    hist = list(old.get("history") or [])
+    seen_changes = {(h.get("rule"), h.get("new_sha")) for h in hist
+                    if h.get("event") == "content_changed"}
     for num, e in sorted(entries.items()):
         prev = (old.get("rules") or {}).get(e["rule"]) or {}
+        origin = prev.get("origin") or "user"           # user=人工规则，auto=收盘复盘自动落地
         eff = e["effective_date"]
         review_after = None
         if eff:
@@ -118,16 +126,32 @@ def build(prompt_path, review_days, as_of=None):
             except ValueError:
                 review_after = None
         status = prev.get("status") or "active"
+        review_due = bool(review_after and today.isoformat() > review_after and status == "active")
+        changed = bool(prev.get("content_sha") and prev.get("content_sha") != e["content_sha"])
+        if changed and (e["rule"], e["content_sha"]) not in seen_changes:
+            hist.append({"at": datetime.datetime.now().isoformat(timespec="seconds"),
+                         "event": "content_changed", "rule": e["rule"], "origin": origin,
+                         "old_sha": prev.get("content_sha"), "new_sha": e["content_sha"]})
+            seen_changes.add((e["rule"], e["content_sha"]))
+        if changed and origin == "user":
+            # 人工条目不自动覆盖：保留旧内容，新内容进 pending_supersede，待 --accept 显式接受
+            cur = dict(prev)
+            cur.update({"status": status, "review_after": review_after, "review_due": review_due})
+            ps = dict(e, detected_at=today.isoformat())
+            cur["pending_supersede"] = ps
+            rules[e["rule"]] = cur
+            continue
         rules[e["rule"]] = dict(e, **{
+            "origin": origin,
+            "content_sha": e["content_sha"],
             "status": status,
             "status_reason": prev.get("status_reason") or "初始导入",
             "review_after": review_after,
-            "review_due": bool(review_after and today.isoformat() > review_after
-                               and status == "active"),
+            "review_due": review_due,
             "high_amendment": e["amendment_count"] >= 2,
         })
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "generated_at": datetime.datetime.now().isoformat(timespec="seconds"),
         "source_file": os.path.basename(prompt_path),
         "source_len": len(text),
@@ -136,8 +160,35 @@ def build(prompt_path, review_days, as_of=None):
         "as_of": today.isoformat(),
         "rules": rules,
         "overlaps": _overlaps(entries),
-        "history": old.get("history") or [],
+        "history": hist,
     }
+
+
+def accept_supersede(led, rule, as_auto=False):
+    """人工接受一条 pending_supersede（--as-auto 则把来源改成 auto，以后随 prompt 自动更新）。"""
+    cur = led["rules"].get(rule)
+    if not cur:
+        raise SystemExit("台账里没有 %s" % rule)
+    ps = cur.get("pending_supersede")
+    if not ps:
+        raise SystemExit("%s 没有待接受的规则变更" % rule)
+    new = {k: v for k, v in ps.items() if k != "detected_at"}
+    new.update({
+        "origin": "auto" if as_auto else (cur.get("origin") or "user"),
+        "content_sha": ps.get("content_sha"),
+        "status": cur.get("status") or "active",
+        "status_reason": cur.get("status_reason") or "",
+        "review_after": cur.get("review_after"),
+        "review_due": cur.get("review_due"),
+        "high_amendment": (ps.get("amendment_count") or 0) >= 2,
+    })
+    led["rules"][rule] = new
+    led.setdefault("history", []).append({
+        "at": datetime.datetime.now().isoformat(timespec="seconds"),
+        "event": "supersede_accepted", "rule": rule, "origin": new["origin"],
+        "old_sha": cur.get("content_sha"), "new_sha": new.get("content_sha"),
+    })
+    return led
 
 
 def set_status(led, rule, status, reason):
@@ -171,6 +222,15 @@ def _print(led):
     else:
         print("  无规则到复核期（复核窗口 %d 天）" % led["review_days"])
     nodate = [r for r in rs.values() if not r["effective_date"]]
+    pend = [r for r in rs.values() if r.get("pending_supersede")]
+    if pend:
+        print("  ⚠ 待接受变更 %d 条（人工规则内容变了，未自动覆盖；用 --accept Rxx 接受，--as-auto 转自动维护）："
+              % len(pend))
+        for r in pend:
+            ps = r["pending_supersede"]
+            print("    %s %s → 新标题 %s｜sha %s→%s"
+                  % (r["rule"], r["title"][:22], (ps.get("title") or "")[:22],
+                     r.get("content_sha"), ps.get("content_sha")))
     if nodate:
         print("  ⚠ 无生效日期 %d 条（无法计算复核期）：%s"
               % (len(nodate), "、".join(r["rule"] for r in nodate)))
@@ -205,6 +265,10 @@ def main():
     ap.add_argument("--as-of")
     ap.add_argument("--set-status", action="append", default=[],
                     metavar="R13=retired", help="改状态，可重复")
+    ap.add_argument("--accept", action="append", default=[], metavar="R12",
+                    help="接受该规则的 pending_supersede，可重复")
+    ap.add_argument("--as-auto", action="store_true",
+                    help="配合 --accept：把来源改为 auto（以后随 prompt 自动更新）")
     ap.add_argument("--reason", default="")
     ap.add_argument("--write", action="store_true", help="写回 _rules_ledger.json")
     ap.add_argument("--json", action="store_true")
@@ -217,6 +281,8 @@ def main():
             raise SystemExit("--set-status 格式应为 R13=retired")
         rule, st = spec.split("=", 1)
         led = set_status(led, rule.strip(), st.strip(), a.reason or "人工指定")
+    for rule in a.accept:
+        led = accept_supersede(led, rule.strip(), a.as_auto)
 
     if a.json:
         print(json.dumps(led, ensure_ascii=False, indent=1))

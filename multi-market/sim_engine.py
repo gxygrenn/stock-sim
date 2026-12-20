@@ -8,6 +8,7 @@ import sys
 import threading
 import time
 import urllib.request
+import uuid
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import server  # noqa: E402
@@ -99,6 +100,42 @@ def daily_facts(s):
 
 
 
+def _waiting_ttl(cfg):
+    try:
+        ttl = float(cfg.get("reviewTTLHours", 24) or 24)
+        return ttl if 0 < ttl < float("inf") else 24.0
+    except (TypeError, ValueError):
+        return 24.0
+
+
+def _waiting_expired(p, cfg):
+    age = age_hours(p.get("queuedAt") or p.get("time"))
+    return age < 0 or age > _waiting_ttl(cfg)
+
+
+def _reentry_quote_is_fresh(market, quote, now):
+    """核验本轮行情属于当前场次，且没有使用开盘前/过旧/未来的报价。"""
+    try:
+        if not 0 < float(quote["price"]) < float("inf"):
+            return False
+        quote_at = datetime.fromisoformat(quote["time"])
+        market_now = now
+        if market == "us":
+            ope, _ = _us_win_hm(now)
+            # 行情时间戳沿用项目约定（美东）；应用时钟为北京时间。
+            market_now -= timedelta(minutes=ope - 4 * 60)
+            start_min = 4 * 60
+            if market_now.hour >= 20:
+                return False
+        else:
+            start_min = 13 * 60 if now.hour >= 13 else 9 * 60 + 30
+        age = (market_now - quote_at).total_seconds()
+        return (quote_at.date() == market_now.date()
+                and quote_at.hour * 60 + quote_at.minute >= start_min and 0 <= age <= 1800)
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
 def expire_stale_reviews(s):
     """队列 TTL：等太久的候选作废出队，释放坑位，避免队列被永久占死。
 
@@ -109,10 +146,7 @@ def expire_stale_reviews(s):
     - 旧格式条目（没有 queuedAt 的）一律视为已过期
     """
     cfg = s["config"]
-    try:
-        ttl = float(cfg.get("reviewTTLHours", 24) or 24)
-    except Exception:
-        ttl = 24.0
+    ttl = _waiting_ttl(cfg)
     try:
         attl = float(cfg.get("approvedTTLHours", 24) or 24)
     except Exception:
@@ -145,11 +179,19 @@ def expire_stale_reviews(s):
     s["pendingReview"] = keep
     reviewed = s.setdefault("reviewed", {})
     exp = s.setdefault("expiredReviews", [])
+    rescans = s.setdefault("reviewRescan", {})
     for p, aged, why in dropped:
+        code = (p.get("code") or "").lower()
+        state = p.get("state") or "waiting"
         exp.append({"code": p.get("code"), "name": p.get("name"),
-                    "direction": p.get("direction"), "state": p.get("state") or "waiting",
+                    "direction": p.get("direction"), "state": state,
+                    "candidateId": p.get("candidateId"),
                     "waitedH": round(aged, 1), "why": why, "time": now_str()})
-        reviewed[(p.get("code") or "").lower()] = now_str()   # 记冷却（key 统一小写），避免同一条信号立刻又被塞回来
+        if state == "waiting" and code:
+            # 作废不是评审，不写评审冷却；仅允许真正的盘中扫描重新生成候选。
+            rescans[code] = True
+        elif code:
+            reviewed[code] = now_str()
     s["expiredReviews"] = exp[-100:]
     log("评审队列作废 %d 只：%s"
         % (len(dropped), "、".join("%s(%s)" % (p.get("name") or p.get("code"), why)
@@ -158,13 +200,38 @@ def expire_stale_reviews(s):
 
 
 
-def _link_review_log(s, code, price, action):
-    """成交后把成交价/动作回写到评审台账对应条目，实现「评审→成交→结果」可追溯。"""
-    rl = s.get("reviewLog") or []
-    for r in reversed(rl):
-        if (r.get("code") or "").lower() == (code or "").lower() and r.get("fillPrice") is None:
-            r["fillPrice"] = price
-            r["fillTime"] = now_str()
+def _new_review_id():
+    return uuid.uuid4().hex
+
+
+def _restore_review_ids(s):
+    """为旧存档的队列补 ID；历史成交关系只有在可唯一确定时才关联。"""
+    for p in s.get("pendingReview") or []:
+        if p.get("candidateId"):
+            continue
+        p["candidateId"] = _new_review_id()
+        if p.get("state") != "approved" or not p.get("reviewedAt"):
+            continue
+        matches = [r for r in s.get("reviewLog") or []
+                   if not r.get("candidateId") and r.get("queued") and r.get("fillPrice") is None
+                   and (r.get("code") or "").lower() == (p.get("code") or "").lower()
+                   and r.get("reviewedAt") == p["reviewedAt"]
+                   and r.get("verdict") in ("BUY", "SELL")
+                   and r.get("verdict") == (p.get("review") or {}).get("verdict")]
+        if len(matches) == 1:
+            matches[0]["candidateId"] = p["candidateId"]
+
+
+def _link_review_log(s, candidate_id, trade, action, verdict):
+    """只回填批准本次成交的评审；缺少精确匹配时不猜测。"""
+    if not candidate_id:
+        return
+    trade["candidateId"] = candidate_id
+    for r in reversed(s.get("reviewLog") or []):
+        if (r.get("candidateId") == candidate_id and r.get("verdict") == verdict
+                and r.get("queued") and r.get("fillPrice") is None):
+            r["fillPrice"] = trade["price"]
+            r["fillTime"] = trade["time"]
             r["outcome"] = action
             return
 
@@ -270,15 +337,28 @@ def maybe_close_sweep(s, account=""):
 
 
 def scan(s, force_trade=False):
-    """算信号 -> 抓新闻 -> 打分 -> 匹配个股 -> 自动交易；无新闻的强信号也独立触发。"""
+    """后台扫描与 HTTP 评审使用同一把锁，避免扫描作废后仍接受旧候选。"""
+    with server._lock:
+        if s is not server._states.get(s.get("account"), s):
+            return {"error": "account state replaced"}
+        return _scan_locked(s, force_trade)
+
+
+def _scan_locked(s, force_trade=False):
+    """算信号 -> 抓新闻 -> 打分 -> 匹配个股 -> 自动交易。"""
     cfg = s["config"]
     s["roundTrades"] = 0           # 新的一轮，笔数额度重新计
+    old_quotes = s.get("poolQuote")
     err = server.refresh_prices(s)
+    refreshed_quotes = s.get("poolQuote") if s.get("poolQuote") is not old_quotes else {}
     s["lastScan"] = now_str()
+    expire_stale_reviews(s)
 
     # 先算全池综合信号（技术面/龙虎榜/公告/估值），新闻决策要用
+    signals_ready = False
     try:
         compute_signals(s)
+        signals_ready = True
     except Exception as exc:
         log("信号计算异常: %s" % exc)
 
@@ -345,7 +425,6 @@ def scan(s, force_trade=False):
                 log("综合信号触发 %s(%+d) → %s" % (item["name"], d0, act))
 
     # ---- 评审与执行解耦：先作废等太久的候选，再把已批准的结论在盘内按最新价落地 ----
-    expire_stale_reviews(s)
     approved_done = server.execute_approved(s)
     if approved_done:
         log("本轮落地 %d 笔专家团已批准的订单" % approved_done)
@@ -355,7 +434,7 @@ def scan(s, force_trade=False):
     # ---- 专家团门控：自动交易关闭时服务端不下单，把够格的候选放进待评审队列，
     #      等外部 LLM 专家团（定时自动化）裁决；结论写回队列后由 execute_approved 成交 ----
     if not (cfg["autoTrade"] or force_trade):
-        enqueue_review_candidates(s, fresh)
+        enqueue_review_candidates(s, fresh, rescan_quotes=refreshed_quotes if signals_ready else None)
 
     done = len(s["trades"]) - before
     s["seenNews"] = list(seen)[-2000:]
@@ -365,7 +444,7 @@ def scan(s, force_trade=False):
     save_state()
     return {"new": len(fresh), "traded": done, "err": err}
 
-def enqueue_review_candidates(s, fresh):
+def enqueue_review_candidates(s, fresh, *, rescan_quotes=None):
     """把本轮够格的候选写入 s["pendingReview"]，供 LLM 专家团评审。
 
     入队规则：
@@ -380,6 +459,21 @@ def enqueue_review_candidates(s, fresh):
     reviewed = s.setdefault("reviewed", {})
     queued = {p["code"] for p in pend}
     cool = int(cfg.get("reviewCooldownMin", 60)) * 60
+    rescans = s.get("reviewRescan") or {}
+    now = datetime.now()
+    market = _market_of(s)
+    rescan_open = bool(rescan_quotes) and (us_trading(now) if market == "us" else cn_trading(now))
+
+    def can_reenter(code, *, signal=False):
+        key = code.lower()
+        if key not in rescans:
+            return True
+        if not rescan_open or not _reentry_quote_is_fresh(market, rescan_quotes.get(code) or {}, now):
+            return False
+        if signal:
+            record = (s.get("signals") or {}).get(code) or {}
+            return bool(record) and "技术面数据不可用" not in (record.get("notes") or [])
+        return True
 
     def recently(code):
         ts = reviewed.get((code or "").lower())   # reviewed key 统一小写（美股 code 为大写）
@@ -392,6 +486,9 @@ def enqueue_review_candidates(s, fresh):
 
     def enqueue(item, direction, score, reason, is_news=False, force=False):
         code = item["code"]
+        # 作废后只认重新计算的综合信号，不重放原快讯或承诺复核。
+        if code.lower() in rescans and (is_news or force or not can_reenter(code, signal=True)):
+            return
         if code in queued or recently(code):
             return
         sig = (s.get("signals") or {}).get(code) or {}
@@ -456,8 +553,9 @@ def enqueue_review_candidates(s, fresh):
                                           for v in prev["votes"]]}
         except Exception as exc:
             log("初审评议异常 %s: %s" % (item.get("name"), exc))
-        pend.append(entry)
+        pend.append(dict(entry, candidateId=_new_review_id()))
         queued.add(code)
+        rescans.pop(code.lower(), None)
 
     by_name = {p["name"]: p for p in s["pool"]}
     by_code = {(p.get("code") or "").lower(): p for p in s["pool"]}
@@ -541,7 +639,11 @@ def enqueue_review_candidates(s, fresh):
                 continue
             if (h.get("price") or 0) <= 0 or (h.get("cost") or 0) <= 0:
                 continue
-            pnl = (h["price"] - h["cost"]) / h["cost"] * 100.0
+            if not can_reenter(code):
+                continue
+            reentry = code.lower() in rescans
+            px = float(rescan_quotes[code]["price"]) if reentry else h["price"]
+            pnl = (px - h["cost"]) / h["cost"] * 100.0
             if pnl > rr:
                 continue
             ts = rr_book.get(code.lower())
@@ -551,7 +653,7 @@ def enqueue_review_candidates(s, fresh):
                     in_gap = (datetime.now() - datetime.strptime(ts, "%Y-%m-%d %H:%M:%S")).total_seconds() < rr_gap
                 except Exception:
                     in_gap = False
-                if in_gap:
+                if in_gap and not reentry:
                     # 2026-10-30 修正：reReviewGapH 的本意是「别让同一只票反复刷评审」，
                     # 但 72h 冷却也把止损变成了盲区——10-30 cna 大洋电机 09:38 复核时浮亏 -5.0%
                     # 判 HOLD，收盘 -10.46%，冷却期内没有第二次复核，单日拖累 774 元。
@@ -580,7 +682,7 @@ def enqueue_review_candidates(s, fresh):
                      "score": 0, "delta": 0,
                      "reason": "浮亏%.1f%%触及强制复核线%.0f%%" % (pnl, rr),
                      "time": now_str(), "queuedAt": now_str(),
-                     "px": round(h.get("price") or 0, 3), "state": "waiting",
+                     "px": round(px, 3), "state": "waiting",
                      "forced": True}
             try:
                 item = next((p for p in s["pool"] if p["code"] == code), None)
@@ -595,8 +697,9 @@ def enqueue_review_candidates(s, fresh):
                                                   for v in prev["votes"]]}
             except Exception as exc:
                 log("浮亏复核初审异常 %s: %s" % (h.get("name"), exc))
-            pend.append(entry)
+            pend.append(dict(entry, candidateId=_new_review_id()))
             queued.add(code)
+            rescans.pop(code.lower(), None)
             rr_book[code.lower()] = now_str()
             rr_pnl[code.lower()] = round(pnl, 2)
             log("浮亏强制复核入队 %s（现亏%.1f%%）" % (h.get("name"), pnl))
@@ -637,10 +740,14 @@ def enqueue_review_candidates(s, fresh):
                 if z_added >= z_max:
                     break
                 code = h.get("code") or ""
-                if not code or code in queued or recently(code):
+                if not code or code in queued or recently(code) or not can_reenter(code):
                     continue
-                mv = (h.get("price") or 0) * (h.get("shares") or 0)
-                if z_total <= 0 or mv / z_total * 100.0 <= z_pos:
+                reentry = code.lower() in rescans
+                px = float(rescan_quotes[code]["price"]) if reentry else (h.get("price") or 0)
+                old_mv = (h.get("price") or 0) * (h.get("shares") or 0)
+                mv = px * (h.get("shares") or 0)
+                total = z_total - old_mv + mv
+                if total <= 0 or mv / total * 100.0 <= z_pos:
                     continue
                 ts = z_book.get(code.lower())
                 if ts:
@@ -677,9 +784,9 @@ def enqueue_review_candidates(s, fresh):
                         % (victim.get("name"), victim.get("score")))
                 entry = {"code": code, "name": h.get("name") or code, "direction": "卖出",
                          "score": 0, "delta": 0,
-                         "reason": "满席腾位: 权重%.1f%% 近%d日零成交" % (mv / z_total * 100.0, z_idle),
+                         "reason": "满席腾位: 权重%.1f%% 近%d日零成交" % (mv / total * 100.0, z_idle),
                          "time": now_str(), "queuedAt": now_str(),
-                         "px": round(h.get("price") or 0, 3), "state": "waiting",
+                         "px": round(px, 3), "state": "waiting",
                          "forced": True, "zombie": True}
                 try:
                     item = next((p for p in s["pool"] if p["code"] == code), None)
@@ -694,12 +801,13 @@ def enqueue_review_candidates(s, fresh):
                                                       for v in prev["votes"]]}
                 except Exception as exc:
                     log("满席腾位初审异常 %s: %s" % (h.get("name"), exc))
-                pend.append(entry)
+                pend.append(dict(entry, candidateId=_new_review_id()))
                 queued.add(code)
+                rescans.pop(code.lower(), None)
                 z_book[code.lower()] = now_str()
                 z_added += 1
                 log("满席腾位复核入队 %s（权重%.1f%%，近%d日零成交）"
-                    % (h.get("name"), mv / z_total * 100.0, z_idle))
+                    % (h.get("name"), mv / total * 100.0, z_idle))
 
 
 

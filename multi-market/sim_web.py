@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """HTTP 接口与页面（Handler）、后台 worker、启动入口 main()。"""
 
+import hashlib
 import json
 import os
 import re
@@ -64,14 +65,31 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         set_account(self._account())
         path = self.path.split("?")[0]
-        with server._lock:
-            maybe_catchup(load_state())
-            # 收盘前补扫（2026-11-24）：14:50-14:59 任一次访问触发一次 check_stops，
-            # 不依赖后台线程（云端沙箱无人访问时 worker 会挂起）。
-            try:
-                server.maybe_close_sweep(load_state(), self._account())
-            except Exception as exc:
-                log("收盘前补扫异常: %s" % exc)
+        if path == "/api/state" and "readOnly=1" in self.path.split("?", 1)[-1].split("&"):
+            # 评审客户端只取证，不让读操作带出补成交或收盘补扫。
+            with server._lock:
+                self._json(load_state())
+            return
+        if path == "/api/review_receipt":
+            from urllib.parse import parse_qs, urlparse
+            cid = (parse_qs(urlparse(self.path).query).get("candidateId") or [""])[0]
+            if not re.fullmatch(r"[0-9a-f]{32}", cid):
+                self._json({"ok": False, "error": "candidate_id_required"}, 400)
+                return
+            with server._lock:
+                row = next((r for r in reversed(load_state().get("reviewLog") or [])
+                            if r.get("candidateId") == cid), None)
+                self._json({"ok": True, "review": {k: row.get(k) for k in
+                            ("requestHash", "verdict", "reviewedAt")} if row else None})
+            return
+        if path != "/api/version":
+            with server._lock:
+                maybe_catchup(load_state())
+                # 收盘前补扫沿用原触发入口（版本查询不触发）。
+                try:
+                    server.maybe_close_sweep(load_state(), self._account())
+                except Exception as exc:
+                    log("收盘前补扫异常: %s" % exc)
         if path in ("/", "/index.html"):
             try:
                 with open(INDEX_HTML, "rb") as fh:
@@ -106,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
                     st, st["config"], rs, int(ms) if ms and ms.isdigit() else None, hz))
             return
         if path == "/api/version":
-            self._json({"ok": True, "features": ["gate", "pendingReview", "dailyFacts", "dailyReview", "marketContext", "reviewDecoupled", "reviewTTL", "catchup", "approvedTTL", "sameDayBuyMax", "councilInitialReview", "accountAliases", "minBuyAmount", "lossReReview", "tpOncePerDay", "roomVeto", "swapGate", "clearSell", "pxAtReviewV2", "reviewLog600", "enqSkip", "trimRule", "sellFloor", "loseCut", "trailArm", "closeSweep", "tpSellFrac", "tradePnl", "zombieSeat", "reviewSchema", "signalLedger", "reviewStats", "usDaySession"], "time": now_str()})
+            self._json({"ok": True, "features": ["gate", "pendingReview", "dailyFacts", "dailyReview", "marketContext", "reviewDecoupled", "reviewTTL", "catchup", "approvedTTL", "sameDayBuyMax", "councilInitialReview", "accountAliases", "minBuyAmount", "lossReReview", "tpOncePerDay", "roomVeto", "swapGate", "clearSell", "pxAtReviewV2", "reviewLog600", "enqSkip", "trimRule", "sellFloor", "loseCut", "trailArm", "closeSweep", "tpSellFrac", "tradePnl", "zombieSeat", "reviewSchema", "signalLedger", "reviewStats", "usDaySession", "reviewCandidateId", "reviewFreshRescan"], "time": now_str()})
             return
         self._send(404, "not found", "text/plain; charset=utf-8")
 
@@ -114,8 +132,8 @@ class Handler(BaseHTTPRequestHandler):
         set_account(self._account())
         path = self.path.split("?")[0]
         req = self._body()
-        s = load_state()
         with server._lock:
+            s = load_state()
             try:
                 if path == "/api/trade":
                     side = req.get("side")
@@ -137,13 +155,32 @@ class Handler(BaseHTTPRequestHandler):
                 if path == "/api/review_done":
                     # LLM 专家团评审完一只候选后调用。评审与执行解耦：
                     # 这里只把结论写回队列，成交由 scan() 在交易时段内按最新价落地。
-                    code = (req.get("code") or "").strip().lower()
+                    code = str(req.get("code") or "").strip().lower()
+                    candidate_id = req.get("candidateId")
+                    if not isinstance(candidate_id, str) or not re.fullmatch(r"[0-9a-f]{32}", candidate_id):
+                        self._json({"ok": False, "error": "candidate_id_required"}, 400)
+                        return
+                    signature = hashlib.sha256(json.dumps(req, ensure_ascii=False,
+                                                           sort_keys=True).encode("utf-8")).hexdigest()
                     pend = s.get("pendingReview") or []
-                    hit = None
-                    for p in pend:
-                        if (p.get("code") or "").lower() == code:
-                            hit = p
-                            break
+                    prior = next((r for r in reversed(s.get("reviewLog") or [])
+                                  if r.get("candidateId") == candidate_id), None)
+                    if prior is not None:
+                        if prior.get("requestHash") != signature:
+                            self._json({"ok": False, "error": "candidate_already_reviewed"}, 409)
+                        else:
+                            self._json({"ok": True, "duplicate": True, "candidateId": candidate_id,
+                                        "verdict": prior["verdict"], "action": prior.get("action"),
+                                        "queued": any(p.get("candidateId") == candidate_id
+                                                      and p.get("state") == "approved" for p in pend),
+                                        "executedNow": 0, "pending": len(pend)})
+                        return
+                    hit = next((p for p in pend if p.get("candidateId") == candidate_id
+                                and (p.get("code") or "").lower() == code
+                                and (p.get("state") or "waiting") == "waiting"), None)
+                    if hit is None or server.sim_engine._waiting_expired(hit, s["config"]):
+                        self._json({"ok": False, "error": "candidate_missing_or_expired"}, 409)
+                        return
                     # 2026-12-08：落库前确定性护栏（借鉴 DSA decision_profile_policy）。
                     # 过去 R3/R4/R30/R32 全靠评审自觉 + 复盘抽查；现在执行类结论缺必填字段
                     # 直接拒收，且**不写 reviewed 冷却**——写不进去还把票打进 60 分钟冷却
@@ -174,14 +211,6 @@ class Handler(BaseHTTPRequestHandler):
                     # sim_engine.enqueue_review_candidates 的 commitments 段）。
                     if verdict not in ("BUY", "SELL"):
                         server.register_recheck(s, code, (hit or {}).get("name"), note)
-                    if hit is None:
-                        log("专家团评审 %s -> %s（%s；队列中已无此候选，多已 TTL 过期）"
-                            % (code, verdict or "?", note[:40]))
-                        save_state()
-                        self._json({"ok": True, "queued": False, "pending": len(pend),
-                                    "warnings": rv["warnings"],
-                                    "msg": "queue item gone (expired?)"})
-                        return
                     hit["reviewedAt"] = reviewed_at
                     # 结构化评审字段：执行端优先读它，note 里的【R…】标记退化为兜底
                     _struct = {k: norm.get(k) for k in
@@ -217,6 +246,7 @@ class Handler(BaseHTTPRequestHandler):
                                "queued": verdict in ("BUY", "SELL"),
                                "priceAtReview": round(_rev_price, 3) if _rev_price > 0 else None,
                                "fillPrice": None, "fillTime": None,
+                               "candidateId": candidate_id, "requestHash": signature,
                                **_struct})
                     s["reviewLog"] = rl[-600:]
                     # 2026-12-08：信号台账——HOLD/avoid 也落库，前向日K后验评估后自动出
@@ -232,7 +262,7 @@ class Handler(BaseHTTPRequestHandler):
                     if verdict in ("BUY", "SELL") and server.in_trading_hours():
                         done_now = server.execute_approved(s)     # 盘中即时落地；盘后等下一轮
                     save_state()
-                    self._json({"ok": True, "verdict": verdict,
+                    self._json({"ok": True, "verdict": verdict, "candidateId": candidate_id,
                                 "action": norm.get("action"),
                                 "decisionType": norm.get("decisionType"),
                                 "ruleSet": norm.get("ruleSet"),
@@ -601,8 +631,9 @@ def main():
     if not os.environ.get("NO_WORKER"):      # 测试时可用 NO_WORKER=1 关掉自循环
         threading.Thread(target=worker, daemon=True).start()
         threading.Thread(target=sweep_worker, daemon=True).start()
-    srv = ThreadingHTTPServer(("0.0.0.0", port), Handler)
-    print("多市场模拟炒股服务已启动: http://0.0.0.0:%d" % port, flush=True)
+    host = "127.0.0.1" if os.environ.get("SIM_PRODUCTION") != "1" else "0.0.0.0"
+    srv = ThreadingHTTPServer((host, port), Handler)
+    print("多市场模拟炒股服务已启动: http://%s:%d" % (host, port), flush=True)
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

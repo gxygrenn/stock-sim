@@ -189,8 +189,9 @@ s["cash"] = 100000.0
 s["holdings"] = []
 s["pool"] = [{"name": "测试股", "code": "sh600000", "tags": "半导体"}]
 s["poolQuote"] = {"sh600000": {"price": 10.0}}
+cid = "1" * 32
 s["pendingReview"] = [dict(ITEM, state="waiting", queuedAt=server.now_str(),
-                           px=10.0, time=server.now_str())]
+                           px=10.0, time=server.now_str(), candidateId=cid)]
 server._states["cn_conservative"] = s
 server.save_state()
 
@@ -203,14 +204,17 @@ def post(path, payload):
     req = urllib.request.Request("http://127.0.0.1:%d%s" % (port, path),
                                  data=json.dumps(payload).encode("utf-8"),
                                  headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        return dict(json.loads(e.read().decode("utf-8")), httpStatus=e.code)
 
 
 try:
     resp = post("/api/review_done?account=cn_conservative",
                 {"code": "sh600000", "verdict": "BUY", "confidence": 70,
-                 "note": "无分量清单", "metrics": {"delta": 3.1}})
+                 "note": "无分量清单", "metrics": {"delta": 3.1}, "candidateId": cid})
     chk("违规买入被拒收", resp.get("ok") is False and resp.get("rejected") is True, str(resp)[:120])
     chk("拒收带违规码", any(v["code"] == "missing_r1_components"
                             for v in (resp.get("violations") or [])), str(resp)[:160])
@@ -220,10 +224,15 @@ try:
     chk("拒收不动队列", len(st["pendingReview"]) == 1)
     chk("拒收不写台账", not (st.get("signalLedger") or []))
 
-    resp = post("/api/review_done?account=cn_conservative", good_buy)
+    route = "/api/review_done?account=cn_conservative"
+    missing_id = post(route, good_buy)
+    chk("缺候选 ID 拒绝，不按代码找当前候选", missing_id.get("httpStatus") == 400)
+    buy_payload = dict(good_buy, candidateId=cid)
+    resp = post(route, buy_payload)
     chk("合规买入写回成功", resp.get("ok") is True and resp.get("action") == "buy", str(resp)[:120])
     st = server._states["cn_conservative"]
     it = st["pendingReview"][0]
+    approved = dict(it)
     chk("队列条目带结构化 review",
         (it.get("review") or {}).get("ruleSet") == "R-set-v32"
         and (it.get("review") or {}).get("decisionType") == "buy", str(it.get("review"))[:160])
@@ -235,14 +244,51 @@ try:
         abs((st["signalLedger"][0].get("priceAtReview") or 0) - 10.0) < 0.01,
         str(st["signalLedger"][0].get("priceAtReview")))
 
-    st["pendingReview"] = [dict(ITEM, state="waiting", queuedAt="2026-12-08 09:00:00", px=10.0)]
-    resp = post("/api/review_done?account=cn_conservative",
-                {"code": "sh600000", "verdict": "HOLD", "confidence": 55,
-                 "note": "总仓位 81% 已满，观望【R1达标但服从仓位否决】"})
+    again = post(route, buy_payload)
+    chk("相同请求重试只确认、不重复写入", again.get("duplicate") and len(st["reviewLog"]) == 1
+        and len(st["signalLedger"]) == 1)
+    changed = post(route, dict(buy_payload, confidence=75))
+    chk("同一候选不同请求不可覆盖", changed.get("error") == "candidate_already_reviewed")
+    old_cid = "2" * 32
+    hold_cid = "3" * 32
+    st["pendingReview"] = [dict(ITEM, state="waiting", queuedAt="2000-01-01 09:00:00",
+                                candidateId=old_cid, px=10.0)]
+    old = post(route, dict(buy_payload, candidateId=old_cid))
+    chk("候选尚未清理也拒绝过期提交", old.get("error") == "candidate_missing_or_expired")
+    st["pendingReview"] = [dict(ITEM, state="waiting", queuedAt=server.now_str(),
+                                candidateId=hold_cid, px=10.0)]
+    old = post(route, dict(buy_payload, candidateId=old_cid))
+    chk("过期请求不会命中新入队的同一股票", old.get("httpStatus") == 409
+        and st["pendingReview"][0]["candidateId"] == hold_cid
+        and len(st["reviewLog"]) == 1)
+    resp = post(route, {"code": "sh600000", "verdict": "HOLD", "confidence": 55,
+                       "candidateId": hold_cid, "note": "总仓位 81% 已满，观望【R1达标但服从仓位否决】"})
     chk("HOLD 写回成功且出队", resp.get("ok") is True and not server._states["cn_conservative"]["pendingReview"])
     led = server._states["cn_conservative"]["signalLedger"]
     chk("HOLD 也落台账（误杀归因的原料）", len(led) == 2 and led[-1]["action"] == "hold",
         str(led[-1])[:120])
+
+    again = post(route, buy_payload)
+    chk("出队后可确认旧请求，但不会重新批准", again.get("duplicate") and not again.get("queued")
+        and len(st["reviewLog"]) == 2)
+    with urllib.request.urlopen(
+            "http://127.0.0.1:%d/api/review_receipt?account=cn_conservative&candidateId=%s" % (port, cid),
+            timeout=30) as r:
+        receipt = json.loads(r.read().decode("utf-8"))["review"]
+    chk("只读回执精确关联批准记录", receipt["requestHash"] == st["reviewLog"][0]["requestHash"])
+    st["pendingReview"] = [approved]
+    from unittest.mock import patch
+    with (patch.object(server, "in_trading_hours", return_value=True),
+          patch.object(server, "approved_age_hours", return_value=0),
+          patch.object(server, "current_price", return_value=10.1),
+          patch.object(server.sim_web, "maybe_catchup", side_effect=AssertionError("read only"))):
+        with urllib.request.urlopen(
+                "http://127.0.0.1:%d/api/state?account=cn_conservative&readOnly=1" % port, timeout=30) as r:
+            view = json.loads(r.read().decode("utf-8"))
+        chk("只读状态不会触发补单", not view["trades"] and view["pendingReview"][0]["candidateId"] == cid)
+        chk("模拟撮合按批准候选执行一次", server.execute_approved(st) == 1)
+    chk("同股票最新 HOLD 不能抢走成交回填", st["reviewLog"][0]["fillPrice"] == 10.1
+        and st["reviewLog"][1]["fillPrice"] is None and st["trades"][0]["candidateId"] == cid)
 
     with urllib.request.urlopen(
             "http://127.0.0.1:%d/api/review_stats?account=cn_conservative" % port, timeout=30) as r:

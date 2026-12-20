@@ -1,0 +1,526 @@
+{
+ "theses": {
+  "us|ustmo": {
+   "account": "us",
+   "code": "ustmo",
+   "name": "赛默飞世尔",
+   "entryDate": "2026-12-19",
+   "entryPrice": 720.44,
+   "shares": 19,
+   "logic": "R1放行：delta2.7≥2.5，实测六项命中3项（相对强度高+20日新高+阳线突破；均线MA5 692.97≤MA10 693.00非多头排列，信号里的『多头排列+1』与实测矛盾以实测为准，『金叉』不在R1封闭清单(R4)不计）。近20日+4%<16%故R24不触发；当日+1.0%不涉R19；风控官放行无仓位类否决…",
+   "logicSource": "2026-12-19 00:39:57",
+   "invalidation": "累浮亏≤-6% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -6.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-26"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2027-01-16"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-03-13"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "us|usavgo": {
+   "account": "us",
+   "code": "usavgo",
+   "name": "博通",
+   "entryDate": "2026-12-18",
+   "entryPrice": 383.11,
+   "shares": 37,
+   "logic": "R1：delta2.4落在[2,2.5)等效带，摘要实测命中多头排列、20日新高，叠加相对强度高、阳线突破共4/6项，按delta≥2.5放行。R24不触发（20日+8%<16%）；R12不触发（标普+2.79%）；R38不适用（综合信号）。账户neutral档，席位1/8、当日已买0/1，可下14,391元（现金71…",
+   "logicSource": "2026-12-18 01:41:19",
+   "invalidation": "累浮亏≤-6% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -6.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-25"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2027-01-15"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-03-12"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_conservative|sh600887": {
+   "account": "cn_conservative",
+   "code": "sh600887",
+   "name": "伊利股份",
+   "entryDate": "2026-12-08",
+   "entryPrice": 34.7421,
+   "shares": 230,
+   "logic": "R1达标：δ4.3，六项命中3项；20日+11.3%<16%未触R24，当日-0.86%未触R19，近5日无同票卖出（上次成交11-06）。仓位基数：现金50,106+持仓42,658=总资产92,764，现45.99%、neutral上限81%、剩余32,481，按剩余额度裁剪至约1万元。乳制品行业现权重0，买后约1…",
+   "logicSource": "2026-12-08 09:43:23",
+   "invalidation": "累浮亏≤-6% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -6.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-15"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2027-01-05"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-03-02"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_conservative|sz000333": {
+   "account": "cn_conservative",
+   "code": "sz000333",
+   "name": "美的集团",
+   "entryDate": "2026-10-30",
+   "entryPrice": 91.0652,
+   "shares": 108,
+   "logic": "已持32股累+3.04%的加仓：delta2.4但6项命中4项（多头排列+相对强度高+20日新高+阳线突破），今日+1.42%在深成指-1.88%中逆势创20日新高，二次复核通过；量比0.99x未达1.2x放量线故放量项不计。账户6/8席、现金37.3%、单票仅3.1%远低20%额度，距8%止盈线4.96pp不触R11…",
+   "logicSource": "2026-11-16 13:30:06",
+   "invalidation": "累浮亏≤-6% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -6.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-11-06"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2026-11-27"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-01-22"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_conservative|sz002311": {
+   "account": "cn_conservative",
+   "code": "sz002311",
+   "name": "海大集团",
+   "entryDate": "2026-11-06",
+   "entryPrice": 49.16,
+   "shares": 81,
+   "logic": "R1命中4项（多头排列+相对强度高+20日新高+阳线突破），delta2.9按≥3放行；快讯「农业板块再度拉升」落在饲料/养殖板块定价变量上，非噪声；量比0.42x属上午半日节奏，放量项记未命中但不构成否决；主审与复核一致BUY，账户7持/现金42.5%、席位充足。【R1命中:多头排列+相对强度高+20日新高+阳线突破…",
+   "logicSource": "2026-11-06 11:10:17",
+   "invalidation": "累浮亏≤-6% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -6.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-11-13"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2026-12-04"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-01-29"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_conservative|sz002179": {
+   "account": "cn_conservative",
+   "code": "sz002179",
+   "name": "中航光电",
+   "entryDate": "2026-12-02",
+   "entryPrice": 36.0474,
+   "shares": 47,
+   "logic": "中航光电 delta2.1、六项命中2项（多头排列+相对强度高），按[2,2.5)等效条款放行；当日+1.24%逆势、20日仅+3.15%无涨幅透支（R24不触发）；仓位63.7%→买后约71.0%，未越中性档92%，只数6→7/12；军工行业当前0%、买后约7.3%，属分散化买入。开盘量比0.08x为失真窗，不计放量…",
+   "logicSource": "2026-12-02 09:39:44",
+   "invalidation": "累浮亏≤-6% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -6.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-09"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2026-12-30"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-02-24"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_conservative|sh603195": {
+   "account": "cn_conservative",
+   "code": "sh603195",
+   "name": "公牛集团",
+   "entryDate": "2026-12-08",
+   "entryPrice": 42.7818,
+   "shares": 234,
+   "logic": "R1达标放行：δ4.9，六项命中3项；20日+12.3%未触R24、当日-0.49%未触R19，开盘10分钟量比0.10x属失真窗不计放量上涨。仓位基数：现金50,106+持仓42,658=总资产92,764，现45.99%、neutral上限81%（上限市值75,139、剩余32,481），按剩余额度裁剪至约1万元。…",
+   "logicSource": "2026-12-08 09:43:23",
+   "invalidation": "累浮亏≤-6% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -6.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-15"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2027-01-05"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-03-02"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_conservative|sh600570": {
+   "account": "cn_conservative",
+   "code": "sh600570",
+   "name": "恒生电子",
+   "entryDate": "2026-12-10",
+   "entryPrice": 23.5915,
+   "shares": 611,
+   "logic": "R1 命中多头排列+相对强度高（2/6），delta3.4 达标放行；20日15.15%（基期11-13，低于R24的16%门槛）、当日-1.72%未触R19、量比0.41属上午口径失真非缩量反转。已持仓加仓不增席位（8/8），买后单票约15.5%（基数：总资产92,770＝现金35,981＋持仓市值56,789），金…",
+   "logicSource": "2026-12-14 10:51:27",
+   "invalidation": "累浮亏≤-6% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -6.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-17"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2027-01-07"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-03-04"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_aggressive|sh601919": {
+   "account": "cn_aggressive",
+   "code": "sh601919",
+   "name": "中远海控",
+   "entryDate": "2026-10-14",
+   "entryPrice": 17.8316,
+   "shares": 581,
+   "logic": "中远海控已持仓加仓（现154股，累+5.55%=现价18.06÷成本17.11-1，权重3.1%=市值2,781÷总资产88,908），delta3.6、6项命中4项（多头排列+相对强度高+20日新高+阳线突破）。近20日仅+4.27%不触发R24；累+5.55%距8%止盈线2.45pp，R11不构成临界冲突；按buy…",
+   "logicSource": "2026-12-07 10:39:15",
+   "invalidation": "累浮亏≤-8% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -8.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-10-21"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2026-11-11"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-01-06"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_aggressive|sh601985": {
+   "account": "cn_aggressive",
+   "code": "sh601985",
+   "name": "中国核电",
+   "entryDate": "2026-10-14",
+   "entryPrice": 9.42,
+   "shares": 50,
+   "logic": "无买入评审记录（自动/历史建仓）",
+   "logicSource": null,
+   "invalidation": "累浮亏≤-8% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -8.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-10-21"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2026-11-11"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-01-06"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_aggressive|sz300760": {
+   "account": "cn_aggressive",
+   "code": "sz300760",
+   "name": "迈瑞医疗",
+   "entryDate": "2026-10-29",
+   "entryPrice": 177.8136,
+   "shares": 55,
+   "logic": "无买入评审记录（自动/历史建仓）",
+   "logicSource": null,
+   "invalidation": "累浮亏≤-8% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -8.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-11-05"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2026-11-26"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-01-21"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_aggressive|sh600887": {
+   "account": "cn_aggressive",
+   "code": "sh600887",
+   "name": "伊利股份",
+   "entryDate": "2026-12-07",
+   "entryPrice": 34.8403,
+   "shares": 167,
+   "logic": "伊利股份今日09:48止盈卖出101股@34.29，现价34.82高1.5%，但量比1.65且六项含放量上涨，属R17量能确认型回买；delta2.9、5项命中，20日+11.8%未触R24。乳制品行业现有权重0（基数同上总资产88,975），买后约5.8%。【R17回买:放量】【R1命中:多头排列+相对强度高+20日…",
+   "logicSource": "2026-12-07 14:49:48",
+   "invalidation": "累浮亏≤-8% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -8.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-14"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2027-01-04"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-03-01"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_aggressive|sh600941": {
+   "account": "cn_aggressive",
+   "code": "sh600941",
+   "name": "中国移动",
+   "entryDate": "2026-11-23",
+   "entryPrice": 107.66,
+   "shares": 13,
+   "logic": "中国移动 delta4.4、6项3命中(多头排列+相对强度高+20日新高)，当日-1.02%未破位，量比0.34x属开盘40分钟窗口失真不反推缩量；上证-1.26%未触R12。买后仓位约77.8%≤80%、只数11/12，初审veto『总仓位超80%』与现状65.9%不符。【R1命中:多头排列+相对强度高+20日新高】…",
+   "logicSource": "2026-11-23 10:15:33",
+   "invalidation": "累浮亏≤-8% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -8.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-11-30"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2026-12-21"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-02-15"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_aggressive|sz002179": {
+   "account": "cn_aggressive",
+   "code": "sz002179",
+   "name": "中航光电",
+   "entryDate": "2026-12-02",
+   "entryPrice": 36.2593,
+   "shares": 123,
+   "logic": "中航光电 六项4/6（多头排列+相对强度高+20日新高+阳线突破），delta1.3虽<2但命中≥3项转二次复核并复核通过：20日仅+4.94%不触R24、当日+1.42%非下跌不触R19、已持仓加仓不增只数、距止盈线尚有6.7pp不触R11；买后仓位约80.7%（中性档上限98%）、该票约16.8%<20%单票上限、…",
+   "logicSource": "2026-12-03 11:23:33",
+   "invalidation": "累浮亏≤-8% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -8.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-09"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2026-12-30"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-02-24"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_aggressive|sz002236": {
+   "account": "cn_aggressive",
+   "code": "sz002236",
+   "name": "大华股份",
+   "entryDate": "2026-12-02",
+   "entryPrice": 14.7997,
+   "shares": 525,
+   "logic": "大华股份 δ-0.6 但六项命中 4/6（相对强度高+20日新高+放量上涨+阳线突破），当日+3.87%、量比1.53x，现价14.77上破11-30高点14.82一带的震荡箱体，20日累计仅+0.48%不算透支；按R1「delta<2 且命中≥3项转二次复核」，主审与独立复核均认可放量新高，无致命利空、风控官放行。买…",
+   "logicSource": "2026-12-02 14:22:59",
+   "invalidation": "累浮亏≤-8% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -8.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-09"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2026-12-30"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-02-24"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_aggressive|sh603500": {
+   "account": "cn_aggressive",
+   "code": "sh603500",
+   "name": "祥和实业",
+   "entryDate": "2026-12-04",
+   "entryPrice": 11.8304,
+   "shares": 485,
+   "logic": "祥和实业 δ3.3，六项命中相对强度高+20日新高 2 项，达 R1；当日 -4.53% 属缩量回踩（量比 0.65<1.0），按 R19 门槛上抬至 3.0 仍过线 0.3。20日 +13.2% 未触 R24；同股当日无限买记录，R17/R20/R25 均不适用。资金面：现金 18.5%、仓位 81.5%（中性档上限…",
+   "logicSource": "2026-12-04 10:35:05",
+   "invalidation": "累浮亏≤-8% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -8.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-11"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2027-01-01"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-02-26"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_aggressive|sh603288": {
+   "account": "cn_aggressive",
+   "code": "sh603288",
+   "name": "海天味业",
+   "entryDate": "2026-12-07",
+   "entryPrice": 36.8209,
+   "shares": 244,
+   "logic": "海天味业delta2.9、六项命中5项、量比1.76、当日+3.28%，20日仅+4.4%不透支。调味品行业现有持仓权重0（基数：现金25,681+持仓市值63,294=总资产88,975），买后约5.8%；总仓位剩余额度约15,900元（上限89%），本笔约5,100元在额度内。【R1命中:多头排列+相对强度高+20…",
+   "logicSource": "2026-12-07 14:49:47",
+   "invalidation": "累浮亏≤-8% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -8.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-14"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2027-01-04"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-03-01"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  },
+  "cn_aggressive|sh600570": {
+   "account": "cn_aggressive",
+   "code": "sh600570",
+   "name": "恒生电子",
+   "entryDate": "2026-12-08",
+   "entryPrice": 23.4911,
+   "shares": 162,
+   "logic": "R1命中多头排列+20日新高（20日+15%），R24未触发（低于16%阈值），当日-0.2%属平盘整理；为已持仓加仓，不动用新席位。基数：现金5,478+持仓市值83,095=总资产88,572；现有162股×23.62=3,826元占4.3%，中性档上限98%对应持仓市值上限86,801元，剩余额度约3,706元，…",
+   "logicSource": "2026-12-10 14:54:05",
+   "invalidation": "累浮亏≤-8% / 收盘跌破MA20 / 84个交易日复核无超额",
+   "stopLossPct": -8.0,
+   "checkpoints": [
+    {
+     "offsetDays": 7,
+     "due": "2026-12-15"
+    },
+    {
+     "offsetDays": 28,
+     "due": "2027-01-05"
+    },
+    {
+     "offsetDays": 84,
+     "due": "2027-03-02"
+    }
+   ],
+   "reviews": {},
+   "status": "open",
+   "createdAt": "2026-12-20"
+  }
+ }
+}

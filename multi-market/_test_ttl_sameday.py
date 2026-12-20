@@ -29,6 +29,9 @@ in_trading_hours = ns['in_trading_hours']
 
 # in_trading_hours 打桩：强制 True（交易时段），否则 execute_approved 直接返回
 ns['in_trading_hours'] = lambda: True
+# 2026-12-20 测试修补：approved_age_hours 自 2026-10-28 起只数盘中小时，周末跑该用例
+# 「30h 前批准」会算成 0h 盘中而不过期；此用例本意按墙钟验保质期，故打桩回墙钟口径。
+ns['approved_age_hours'] = ns['age_hours']
 # current_price 打桩：mock 模式下原实现拿不到价（会在 price<=0 处 continue，
 # 走不到被测闸门）。统一给池内股票一个固定价。
 _orig_cp = ns['current_price']

@@ -10,7 +10,8 @@
   POST /api/refresh           刷新行情（指数 + 持仓真实价）
   POST /api/scan              立即执行一轮「抓新闻 -> 打分 -> 自动交易」
   POST /api/council           召集专家团对全池开会（四位分析师 + 风控官，只出意见不下单）
-  POST /api/review_done       LLM 专家团写入评审结论 {code, verdict, confidence, note}
+  POST /api/review_done       写入评审结论 {candidateId, code, verdict, confidence, note}
+  GET  /api/review_receipt    按 candidateId 读取评审回执，不触发补成交
                               结论先落队列，成交由 scan() 在交易时段按最新价落地
   POST /api/inject            手动投喂一条消息 {text, score?}，走完整决策链路（演练）
   POST /api/pool              自选池增删 {action, item}
@@ -172,6 +173,7 @@ def load_state(account=None):
     else:
         # 主存档不存在（如重新部署后被清空）→ 尝试从跨部署快照恢复
         _restore_from_snapshot(account, d)
+    sim_engine._restore_review_ids(d)
     _states[account] = d
     return d
 
@@ -720,7 +722,7 @@ def execute_approved(s):
             if tr:
                 pend.remove(p)
                 done += 1
-                _link_review_log(s, p["code"], price, "已买入")
+                _link_review_log(s, p.get("candidateId"), tr, "已买入", "BUY")
                 log("评审补做买入 %s %d 股 @%.3f（%s）" % (item["name"], qty, price, lagtxt))
         elif verdict == "SELL":
             h = find_holding(s, p["code"])
@@ -755,7 +757,7 @@ def execute_approved(s):
             if tr:
                 pend.remove(p)
                 done += 1
-                _link_review_log(s, p["code"], price, "已卖出")
+                _link_review_log(s, p.get("candidateId"), tr, "已卖出", "SELL")
                 log("评审补做卖出 %s %d 股 @%.3f（%s）" % (item["name"], qty, price, lagtxt))
     return done
 

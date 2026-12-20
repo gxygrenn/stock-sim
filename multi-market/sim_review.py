@@ -380,6 +380,7 @@ def ledger_append(s, norm, queue_item, price_at_review, cfg):
         "id": "%s|%s|%s|#%d" % (norm.get("code"), (it.get("queuedAt") or "")[:19],
                                 (norm.get("reviewedAt") or "")[:19], seq),
         "code": norm.get("code"), "name": it.get("name"),
+        "candidateId": it.get("candidateId"),
         "direction": it.get("direction"),
         "action": norm.get("action"), "decisionType": norm.get("decisionType"),
         "ruleSet": norm.get("ruleSet"), "engineVersion": SIGNAL_ENGINE_VERSION,

@@ -155,7 +155,7 @@ chk("过期原因写入 expiredReviews（供复盘归因）",
     s["expiredReviews"][0]["why"].startswith("TTL") and
     s["expiredReviews"][0]["waitedH"] >= 24,
     str((s.get("expiredReviews") or [{}])[0])[:90])
-chk("过期后写冷却，避免同一条信号立刻被塞回来", "usaapl" in (s.get("reviewed") or {}))
+chk("过期后写冷却，避免同一条信号立刻被塞回来", "usaapl" not in (s.get("reviewed") or {}) and "usaapl" in s["reviewRescan"])
 srv.enqueue_review_candidates(s, [news_item("苹果", 5)])
 chk("过期冷却期内不会重新入队", len(s["pendingReview"]) == 0)
 

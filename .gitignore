@@ -34,3 +34,4 @@ _*.json
 
 # 日K缓存（可重建，体积大）
 snap/*/kline_cache.json
+/snap/forward_validation.jsonl
