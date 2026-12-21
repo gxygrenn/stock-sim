@@ -1,0 +1,22 @@
+{
+ "rules": {
+  "ruleSetVersion": "R-set-v32",
+  "promptSha": "8a992a6f7ad6"
+ },
+ "configs": {
+  "cn_aggressive": "f6596d53bed3",
+  "cn_conservative": "5a200b7994d0",
+  "us": "80222019e01a"
+ },
+ "scripts": {
+  "_intraday.py": "d1ce581c3de5",
+  "_risk.py": "4bc524a2a211",
+  "_param_guard.py": "34296ead68dc",
+  "_note_grounding.py": "fc7eaf3ea585",
+  "multi-market/sim_review.py": "a42ed58473a4",
+  "multi-market/sim_signals.py": "bf623d46ea1d",
+  "multi-market/sim_account.py": "141412570bd2"
+ },
+ "fingerprint": "c7791af0d951b313",
+ "at": "2026-12-21 09:59:59"
+}

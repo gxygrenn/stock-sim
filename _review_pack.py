@@ -67,6 +67,25 @@ def pct(x, nd=2):
     return ("%." + str(nd) + "f%%") % float(x)
 
 
+KILLED_LOOKBACK_TRADING_DAYS = 5  # 被否归因回看窗口：近 5 个交易日（2026-12-21 用户拍板，原 48h）
+
+
+def trading_days_since(ts, day):
+    """ts 之后到 day（含）之间的工作日数，不含 ts 当日。
+    shortcut: 只按周一~周五计、不认法定节假日；跨长假会把休市日也计入（宁多看不漏看）。"""
+    try:
+        d0 = datetime.datetime.strptime(str(ts)[:10], "%Y-%m-%d").date()
+        d1 = datetime.datetime.strptime(str(day)[:10], "%Y-%m-%d").date()
+    except Exception:
+        return None
+    n, cur = 0, d0
+    while cur < d1:
+        cur += datetime.timedelta(days=1)
+        if cur.weekday() < 5:
+            n += 1
+    return n
+
+
 def hours_since(ts):
     if not ts:
         return -1.0
@@ -237,30 +256,31 @@ def build(acc, label, day):
         facts.get("lastScan") or "-", reg.get("tier") or "-", num(reg.get("score")), len(state.get("reviewed") or {}),
         "；".join(notes) if notes else "无异常"))
 
-    # 被否归因候选（48h 内 HOLD/否决，回算被否后涨跌 ≥ +8%）
+    # 被否归因候选（近 5 个交易日 HOLD，回算被否后涨跌 ≥ +8%，同代码取窗口内最早一条）
     pq = state.get("poolQuote") or {}
     hp = {h["code"]: h.get("price") for h in hold}
-    killed = []
+    picked = {}
     for r in (state.get("reviewLog") or []):
-        if (r.get("verdict") or "") not in ("HOLD", "SELL"):
-            continue
-        if r.get("verdict") == "SELL":
+        if r.get("verdict") != "HOLD":
             continue
         p0 = r.get("priceAtReview")
         if not p0:
             continue
-        age = hours_since(r.get("reviewedAt"))
-        if age < 0 or age > 48:
+        td = trading_days_since(r.get("reviewedAt"), day)
+        if td is None or td < 0 or td > KILLED_LOOKBACK_TRADING_DAYS:
             continue
         cur = (pq.get(r.get("code")) or {}).get("price") or hp.get(r.get("code"))
-        if not cur or not p0:
+        if not cur:
             continue
         chg = (cur - p0) / p0 * 100
-        if chg >= 8:
-            killed.append((chg, r, cur))
+        if chg < 8:
+            continue
+        prev = picked.get(r.get("code"))
+        if prev is None or str(r.get("reviewedAt") or "") < str(prev[1].get("reviewedAt") or ""):
+            picked[r.get("code")] = (chg, r, cur)
+    killed = sorted(picked.values(), key=lambda x: -x[0])
     if killed:
-        killed.sort(key=lambda x: -x[0])
-        lines.append("- 被否后涨超 8%%（归因候选 %d 条）：" % len(killed))
+        lines.append("- 被否后涨超 8%%（近5交易日，按代码去重，归因候选 %d 条）：" % len(killed))
         for chg, r, cur in killed:
             lines.append("  - %s｜%s｜评审 %s @%s → 现 %s｜+%s｜理由：%s" % (
                 r.get("name"), r.get("reviewedAt"), r.get("verdict"), num(r.get("priceAtReview"), 2),
