@@ -39,7 +39,7 @@ SCHEMA_VERSION = "review-schema-v1"
 # 评审规则集版本：与盘中引擎 prompt 的 R 条目版本对齐。**改任何 R 规则的判定口径必须升版**
 # （如 R1 门槛 3→2.5、R24 12%→16%），否则新旧口径的归因会被混在一起统计
 # ——这正是 R4 来源证据（艾伯维同票同日两套尺子）污染归因基线的根治办法。
-RULE_SET_VERSION = "R-set-v32"
+RULE_SET_VERSION = "R-set-v33"
 SIGNAL_ENGINE_VERSION = "signal-outcome-v1"
 
 

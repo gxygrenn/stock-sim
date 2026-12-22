@@ -28,7 +28,7 @@ MIN_PER_GROUP = 30
 SLIPPAGE = 0.001  # 每边 10 bps；假设，不是已实现滑点
 NOTIONAL = 10000.0  # 本币固定名义金额；不模拟仓位、整手或资金再配置
 ACCOUNTS = {"us": "usINX", "cn_conservative": "sh000001", "cn_aggressive": "sh000001"}
-RULES = frozenset(("R35", "R41", "R24", "R19", "R38"))
+RULES = frozenset(("R35", "R41", "R24", "R19", "R38", "R44", "R45"))
 
 
 def _market_day(dt, account):

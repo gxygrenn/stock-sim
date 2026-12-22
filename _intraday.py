@@ -28,14 +28,16 @@ R1 六分量（对齐 sim_signals.tech_score 口径）/R12/R19/R24/R38/R39/R41/R
 _reviews.json 格式（2026-12-08 起结构化；服务端有落库前护栏，缺字段会被拒收）:
   [{"account":"us","code":"usPLTR","verdict":"HOLD","confidence":60,"note":"..."},
    {"account":"cn_aggressive","code":"sz000002","verdict":"SELL","confidence":72,
-    "action":"reduce","qtyMode":"half","ruleSet":"R-set-v32",
+    "action":"reduce","qtyMode":"half","ruleSet":"R-set-v33",
     "metrics":{"delta":1.2,"r1":["多头排列"],"r1Count":1,"volRatio":0.8,"ret20":-3.1,"pct":-1.2},
     "note":"R23 提前减半…【R23减半:累-3.1%/日-1.2%/delta1.2/分量1】"}]
 
   字段约定：
     candidateId  从同一轮 waiting 清单复制，禁止按股票代码补填；缺 ID 的历史服务仍支持旧协议
     action      八态 buy/add/hold/watch/reduce/sell/avoid/alert（缺省按 verdict 推导）
-    ruleSet     评审规则集版本，固定填 "R-set-v32"（改 R 口径必须升版）
+    ruleSet     评审规则集版本，固定填 "R-set-v33"（改 R 口径必须升版）
+    2026-12-22 起 R44（数据降级禁买：日K缺失/滞后或量比/ATR 不可得）、
+    R45（ATR14% >5% 高波动禁买）在本地硬闸门与预检行生效（R-set-v32→v33）。
     metrics     delta 必填（执行类）；r1 只能填六项封闭清单里的分量名
     qtyMode     卖出/减仓必填 half/partial/clear（half=只卖一半，不腾席位）
     weightBase  note 里出现仓位/权重百分比时必填（写清分母口径，R30）
@@ -156,25 +158,70 @@ def _earnings_news(p, news):
     return None
 
 
+def _atr14(bars):
+    """Wilder ATR14 绝对值（日K 结构 (date,open,close,high,low,vol)，high=[3] low=[4]）。不足 15 根返回 None。"""
+    if len(bars) < 15:
+        return None
+    trs = []
+    for k in range(1, len(bars)):
+        h, l, pc = bars[k][3], bars[k][4], bars[k - 1][2]
+        trs.append(max(h - l, abs(h - pc), abs(l - pc)))
+    atr = sum(trs[:14]) / 14.0
+    for tr in trs[14:]:
+        atr = (atr * 13 + tr) / 14.0
+    return atr
+
+
+def _last_review(s, code):
+    """上次评审的结构化记忆（2026-12-22，借鉴 DSA analysis_memory_prompt：只回放结构化字段，
+    不回放上一轮 note 原文，避免锚定）。返回 dict 或 None。"""
+    c = (code or "").lower()
+    for r in reversed(s.get("reviewLog") or []):
+        if (r.get("code") or "").lower() != c:
+            continue
+        m = r.get("metrics") or {}
+        return {"verdict": r.get("verdict"), "action": r.get("action"),
+                "at": r.get("reviewedAt"), "price": r.get("priceAtReview") or r.get("fillPrice"),
+                "delta": m.get("delta"), "qty": r.get("qtyMode")}
+    return None
+
+
+def _brief_review(r):
+    if not r:
+        return ""
+    head = str(r.get("verdict") or "-")
+    if r.get("price"):
+        head += "@%.2f" % float(r["price"])
+    tail = []
+    if r.get("delta") is not None:
+        tail.append("δ%.1f" % float(r["delta"]))
+    if r.get("qty"):
+        tail.append(str(r["qty"]))
+    return "[%s]" % " ".join([head] + tail)
+
+
 def _tech(code):
-    """R1/R24/R40 需要的客观量：量比、均线排列、20 日新高、RPS 相对强度。
+    """R1/R24/R45 需要的客观量：量比、均线排列、20 日新高、RPS 相对强度、ATR14%。
 
     2026-12-10 新增；2026-12-20 对齐服务端 sim_signals.tech_score 口径（规则预检依赖）：
       · 多头排列 = MA5 > MA20 > MA60（旧版误用 MA5>MA10>MA20）
       · 20日新高 = 现价 >= 近 20 日最高价（high，旧版用收盘）
       · 放量上涨 = 量比 > 2 且当日 pct >= 0；阳线突破 = 20日新高 且 pct >= 0
       · 相对强度高 = 20日涨幅 > 15% 且 60日涨幅 > 5%
+    2026-12-22：新增 base（20日涨幅基期日）与 atrPct（ATR14/现价%，R45 高波动闸门；
+    剔除当前 bar 的 Wilder 口径与 DSA quant_factors 一致风格）；基期日随当日 bar 入表会前移，
+    摘要与 note 必须写明基期。
     日K 结构 = (date, open, close, high, low, vol)，取自本地 multi-market/server.py。
     2026-12-18：us 用腾讯实时行情算量比与现价口径（日K 末根落后一场），A股保持日K口径。
     返回 dict 或 None。字段：ret20/pct/volRatio/ma5/ma20/ma60/bull/newHigh20/volUp/yangBreak/
-    rsStrong/comps/dd20/last/date/stale。
+    rsStrong/comps/dd20/last/date/base/atrPct/stale。
     """
     if code in _TECH_CACHE:
         return _TECH_CACHE[code]
     global _SERVER
     val = None
 
-    def _derive(closes, highs, vols, pct, date, stale):
+    def _derive(closes, highs, vols, pct, date, stale, base=None, atr_abs=None):
         n = len(closes)
         ma = lambda k: sum(closes[-k:]) / k
         ma5, ma20 = ma(5), ma(20)
@@ -192,10 +239,11 @@ def _tech(code):
         rs = bool(r20 > 15 and r60 > 5)
         comps = [k for k, ok in (("多头排列", bull), ("相对强度高", rs), ("20日新高", nh),
                                  ("放量上涨", vol_up), ("阳线突破", yang)) if ok]
+        atr_pct = (atr_abs / closes[-1] * 100) if (atr_abs and closes[-1] > 0) else None
         return {"ret20": r20, "pct": pct, "volRatio": vr, "ma5": ma5, "ma20": ma20, "ma60": ma60,
                 "bull": bull, "newHigh20": nh, "volUp": vol_up, "yangBreak": yang,
                 "rsStrong": rs, "comps": comps, "dd20": (closes[-1] / high20 - 1) * 100,
-                "last": closes[-1], "date": date, "stale": stale}
+                "last": closes[-1], "date": date, "base": base, "atrPct": atr_pct, "stale": stale}
 
     try:
         if _SERVER is None:
@@ -210,7 +258,9 @@ def _tech(code):
             v = [b[5] for b in bars]
             today = datetime.date.today().strftime("%Y-%m-%d")
             pct = (c[-1] / c[-2] - 1) * 100 if c[-2] else 0.0
-            val = _derive(c, hi, v, pct, bars[-1][0], bars[-1][0] != today)
+            atr_abs = _atr14(bars)
+            val = _derive(c, hi, v, pct, bars[-1][0], bars[-1][0] != today,
+                          bars[-21][0], atr_abs)
             if code.startswith("us"):
                 q = _live_quote(code)
                 if q and q.get("ts") and q["price"] > 0 and q["vol"] > 0:
@@ -231,8 +281,10 @@ def _tech(code):
                         highs = [b[3] for b in prior_b] + [q["price"]]
                         if len(closes) >= 21:
                             vols = [b[5] for b in prior_b] + [q["vol"] / frac]
+                            base_live = prior_b[-20][0] if len(prior_b) >= 20 else None
                             val.update(_derive(closes, highs, vols, q["pct"], qd,
-                                               not (qd == today_et or hm < 570)))
+                                               not (qd == today_et or hm < 570),
+                                               base_live, atr_abs))
     except Exception:
         val = None
     _TECH_CACHE[code] = val
@@ -281,6 +333,17 @@ def _precheck(p, s, cap, tech, hold, idx_pct=None, cb=None, total=0.0):
             parts.append("已持仓 累%+.2f%%" % cum0)
         if t:
             n = len(comps)
+            miss = [k for k in ("pct", "ret20", "volRatio", "atrPct") if t.get(k) is None]
+            if t.get("stale") or miss:
+                parts.append("R44数据降级禁买(%s)" % (
+                    "日K滞后或量比/ATR不可得" if t.get("stale") else "缺" + "/".join(miss)))
+                trig.append("R44")
+            else:
+                if t.get("atrPct") is not None and t["atrPct"] > 5.0:
+                    parts.append("R45高波动禁买(ATR14%.1f%%>5%%)" % t["atrPct"])
+                    trig.append("R45")
+                else:
+                    parts.append("ATR%.1f%%" % t["atrPct"])
             if delta >= 2.5:
                 r1 = "达标" if n >= 2 else "未达"
             elif delta >= 2.0:
@@ -291,7 +354,8 @@ def _precheck(p, s, cap, tech, hold, idx_pct=None, cb=None, total=0.0):
             if r1 == "未达":
                 trig.append("R1")
         else:
-            parts.append("R1无日K(按delta)")
+            parts.append("R1无日K(按delta)｜R44数据降级禁买(无日K)")
+            trig.append("R44")
         if idx_pct is not None and idx_pct <= -3.0:
             if pct is not None and pct > 0:
                 parts.append("R12豁免(逆势%+.1f%%)" % pct)
@@ -310,10 +374,10 @@ def _precheck(p, s, cap, tech, hold, idx_pct=None, cb=None, total=0.0):
             elif pct <= -3.0:
                 parts.append("R19回踩放量(日%.1f%% 量比%s)" % (pct, vol_s))
         if r20 is not None:
-            if r20 > 25.0:
-                parts.append("R41触发(20日%+.0f%%>25%% 双豁免失效)" % r20)
+            if r20 > 35.0:
+                parts.append("R41触发(20日%+.0f%%>35%% 双豁免失效)" % r20)
                 trig.append("R41")
-            elif r20 >= 16.0:
+            elif r20 >= 25.0:
                 dual = (pct is not None and 2.0 <= pct < 5.0 and vr is not None and vr >= 1.2)
                 if dual:
                     parts.append("R24豁免(20日%+.0f%% 日%+.1f%% 量比%s)" % (r20, pct, vol_s))
@@ -382,6 +446,8 @@ def _precheck(p, s, cap, tech, hold, idx_pct=None, cb=None, total=0.0):
                 trig.append("R37")
             else:
                 parts.append("R37技术确认过")
+            if s.get("scanErr"):
+                parts.append("快讯不可得(抓取失败:勿据「无利空」放行)")
     return "｜".join(parts), trig
 
 
@@ -507,6 +573,10 @@ def cycle(accounts, dry):
             s.get("lastScan") or "-", s.get("scanErr") or "空", len(hold), cash_pct,
             reg.get("tier") or "-", reg.get("score")))
         print("\n[%s] %s" % (acc, "｜".join(head)))
+        if s.get("scanErr"):
+            # 2026-12-22（借鉴 DSA 数据块降级标记）：抓取失败 ≠ 无新闻。本轮不得把「无利空/无快讯」当裁决依据。
+            print("  ⚠ 快讯不可得（%s）→ 本轮不以「无快讯/无利空」作裁决依据，note 附【快讯不可得:fetch_failed】"
+                  % str(s["scanErr"])[:60])
 
         # 买入侧可执行性速算（2026-12-10）：服务端口径 = min(现金×buyPct, 剩余仓位额度)，
         # 低于 minBuyAmount 会在批准后当场 rejected。评审批 BUY 前必须看这一行。
@@ -558,19 +628,23 @@ def cycle(accounts, dry):
             c = p.get("council") or {}
             last = rev.get((p.get("code") or "").lower())
             age = hours_since(last) if last else -1
-            cooldown = ("上次审 %.1fh前→冷却中" % age) if 0 <= age < 1 else \
-                       (("上次审 %.1fh前" % age) if age >= 1 else "从未评审")
+            _lrt = _brief_review(_last_review(s, p.get("code") or ""))
+            cooldown = ("上次审 %.1fh前→冷却中%s" % (age, _lrt)) if 0 <= age < 1 else \
+                       (("上次审 %.1fh前%s" % (age, _lrt)) if age >= 1 else "从未评审")
             tr = _trend(p.get("code") or "")
             trs = ("｜20日%+.0f%%｜日%+.1f%%" % tr) if tr else "｜20日-"
             # 2026-12-10：补量比/均线/20日新高，R24 与 R1 不再因缺数被迫按触发处理。
+            # 2026-12-22：20日涨幅带基期日（当日 bar 入表后基期会前移，note 写清基期防口径翻转）；ATR14% 供 R45。
             _t = _tech(p.get("code") or "")
             if _t:
-                trs = "｜20日%+.0f%%｜日%+.1f%%" % (_t["ret20"], _t["pct"])
-                trs += "｜量比%s%s｜%s｜20日新高%s" % (
+                _base = ("(基%s)" % _t["base"][5:]) if _t.get("base") else ""
+                trs = "｜20日%+.0f%%%s｜日%+.1f%%" % (_t["ret20"], _base, _t["pct"])
+                trs += "｜量比%s%s｜%s｜20日新高%s｜ATR%s" % (
                     ("%.2f" % _t["volRatio"]) if _t["volRatio"] else "-",
                     "（日K滞后，量比不可信）" if _t["stale"] else "",
                     "多头排列" if _t["bull"] else "均线非多头",
-                    "是" if _t["newHigh20"] else "否")
+                    "是" if _t["newHigh20"] else "否",
+                    ("%.1f%%" % _t["atrPct"]) if _t.get("atrPct") is not None else "-")
                 if (p.get("code") or "").startswith("us"):
                     trs += "｜距20日高%+.0f%%" % _t.get("dd20", 0)
             else:
@@ -768,9 +842,12 @@ def _readback(acc, candidate_id, request_hash):
 def _buy_gate(it, s, pend_item, tech, cap, cb, hold_map, total):
     """确定性硬闸门（2026-12-20，借鉴 Vibe-Trading live/enforcement.py 的 fail-closed）。
 
-    对 BUY/加仓逐条核 6 条可机械判定的规则 + 可执行性，返回 [(rule, msg)]，空=放行。
-    只用摘要实测值：tech 缺失或 stale（日K滞后）时不启用技术面类拦截（R24/R41/R19/R38），
-    但 R39 熔断 / R35 浮亏加仓 / 预算不足 / 当日限买照常拦截。
+    对 BUY/加仓逐条核可机械判定的规则 + 可执行性，返回 [(rule, msg)]，空=放行。
+    2026-12-22（借鉴 DSA phase_decision_guardrail 的「核心数据降级 → 置信封顶/不执行」）：
+    改为 fail-closed——tech 缺失 / 日K滞后(stale) / 量比或 ATR 取不到时，直接按 R44 拦下 BUY，
+    不再「跳过技术面拦截」放行；R45：ATR14/现价 >5% 的高波动票禁买（30 日回测见
+    deliverables/backtest-2026-12-22.md：放行后候选 n=28 均值 -11.6% vs 其余 -1.0%）。
+    其余规则：R39 熔断 / R35 浮亏加仓 / R41 / R24 / R19 / R38 / R21 预算 / 当日限买。
     shortcut: R9 催化豁免需语义判断，闸门里只认「分量 ≥4」豁免 R19；满席不拦（swapGate 允许
               同轮先卖后买），由服务端把席位。
     """
@@ -790,7 +867,9 @@ def _buy_gate(it, s, pend_item, tech, cap, cb, hold_map, total):
     delta = float(delta)
     reason = str(p.get("reason") or "")
     pct, vr, r20 = t.get("pct"), t.get("volRatio"), t.get("ret20")
-    fresh = bool(t) and not t.get("stale")
+    atr_pct = t.get("atrPct")
+    fresh = (bool(t) and not t.get("stale")
+             and all(t.get(k) is not None for k in ("pct", "ret20", "volRatio", "atrPct")))
     out = []
     if cb and str(cb.get("recommendation") or "").upper() in ("HALTED", "COOLDOWN"):
         until = ""
@@ -810,13 +889,17 @@ def _buy_gate(it, s, pend_item, tech, cap, cb, hold_map, total):
         px = h.get("price") or t.get("last")
         if px and px < float(h["cost"]) * 0.9999:
             out.append(("R35", "浮亏加仓：现价 %.2f < 均价 %.2f" % (px, h["cost"])))
-    if fresh and r20 is not None:
-        if r20 > 25.0:
-            out.append(("R41", "近20日 %.0f%% > 25%%，R24 双豁免失效" % r20))
-        elif r20 >= 16.0:
+    if not fresh:
+        out.append(("R44", "数据降级（日K缺失/滞后或量比/ATR 不可得）→ 禁买"))
+    else:
+        if float(atr_pct) > 5.0:
+            out.append(("R45", "ATR14 %.1f%% > 5%% 高波动 → 禁买" % float(atr_pct)))
+        if r20 > 35.0:
+            out.append(("R41", "近20日 %.0f%% > 35%%，R24 双豁免失效" % r20))
+        elif r20 >= 25.0:
             dual = (pct is not None and 2.0 <= pct < 5.0 and vr is not None and vr >= 1.2)
             if not dual:
-                out.append(("R24", "近20日 %.0f%% ≥16%%，当日 %s、量比 %s 未双确认" % (
+                out.append(("R24", "近20日 %.0f%% ≥25%%，当日 %s、量比 %s 未双确认" % (
                     r20, ("%+.1f%%" % pct) if pct is not None else "-",
                     ("%.2f" % vr) if vr is not None else "-")))
         if pct is not None:

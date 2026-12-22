@@ -300,6 +300,28 @@ _kline_ttl = 300       # K线缓存 5 分钟
 
 
 
+def _normalize_kline_rows(rows):
+    """日K 清洗（2026-12-22，借鉴 DSA quant_factors._prepare_ohlcv_frame）：
+    剔除 close/open ≤0 的坏行；high 夹到 max(open,close) 之上、low 夹到 min(open,close) 之下；
+    成交量非正置 0。只修数据卫生，不改任何口径。"""
+    out = []
+    for r in rows:
+        try:
+            d = str(r[0])
+            o, c, h, l = float(r[1]), float(r[2]), float(r[3]), float(r[4])
+            v = float(r[5] or 0)
+        except (TypeError, ValueError, IndexError):
+            continue
+        if not (c > 0 and o > 0):
+            continue
+        h = max(h, o, c)
+        l = min(l, o, c)
+        if l <= 0:
+            l = min(o, c)
+        out.append((d, o, c, h, l, max(v, 0.0)))
+    return out
+
+
 def fetch_kline(code, n=32):
     """腾讯日K（多主机兜底 + 内存缓存 + 美股交易所后缀 fallback）。
 
@@ -329,11 +351,12 @@ def fetch_kline(code, n=32):
                 rows = (d or {}).get("qfqday") or (d or {}).get("day") or []
                 if len(rows) < 20:
                     raise RuntimeError("K线不足(%d根)" % len(rows))
+                klines = _normalize_kline_rows(rows)
+                if len(klines) < 20:
+                    raise RuntimeError("清洗后K线不足(%d根)" % len(klines))
                 if i != _kline_ok:
                     log("K线源切换 -> %s" % KLINE_HOSTS[i].split("/")[2])
                     _kline_ok = i
-                klines = [(r[0], float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[5]))
-                          for r in rows]
                 _kline_cache[code] = (now, klines)
                 return klines
             except Exception as exc:

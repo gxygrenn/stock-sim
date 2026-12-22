@@ -468,7 +468,7 @@ CN_CONSERVATIVE_CONFIG = {
     "reviewStrict": True,          # 执行类结论缺必填字段直接拒收（不写队列、不写冷却）；回退推 false
     "reviewStrictQtyMode": False,   # 卖出未给 qtyMode 时是否拒收（默认只记 partial 警告）
     "reviewStrictWeightBase": False,# note 有仓位百分比但无 weightBase 时是否拒收（默认只警告）
-    "ruleSetVersion": "R-set-v32", # 评审规则集版本：改任何 R 判定口径必须升版，否则归因新旧口径混算
+    "ruleSetVersion": "R-set-v33", # 评审规则集版本：改任何 R 判定口径必须升版，否则归因新旧口径混算
     "signalLedgerMax": 600,        # 信号台账保留条数
     "signalEvalHorizons": [1, 3, 5, 10],  # 后验评估的前向 bar 数
     "signalNeutralBandPct": 2.0,   # 中性带：±2% 内不算 hit 也不算 miss
@@ -564,7 +564,7 @@ CN_AGGRESSIVE_CONFIG = {
     "reviewStrict": True,          # 执行类结论缺必填字段直接拒收（不写队列、不写冷却）；回退推 false
     "reviewStrictQtyMode": False,   # 卖出未给 qtyMode 时是否拒收（默认只记 partial 警告）
     "reviewStrictWeightBase": False,# note 有仓位百分比但无 weightBase 时是否拒收（默认只警告）
-    "ruleSetVersion": "R-set-v32", # 评审规则集版本：改任何 R 判定口径必须升版，否则归因新旧口径混算
+    "ruleSetVersion": "R-set-v33", # 评审规则集版本：改任何 R 判定口径必须升版，否则归因新旧口径混算
     "signalLedgerMax": 600,        # 信号台账保留条数
     "signalEvalHorizons": [1, 3, 5, 10],  # 后验评估的前向 bar 数
     "signalNeutralBandPct": 2.0,   # 中性带：±2% 内不算 hit 也不算 miss
@@ -656,7 +656,7 @@ US_CONFIG = {
     "reviewStrict": True,          # 执行类结论缺必填字段直接拒收（不写队列、不写冷却）；回退推 false
     "reviewStrictQtyMode": False,   # 卖出未给 qtyMode 时是否拒收（默认只记 partial 警告）
     "reviewStrictWeightBase": False,# note 有仓位百分比但无 weightBase 时是否拒收（默认只警告）
-    "ruleSetVersion": "R-set-v32", # 评审规则集版本：改任何 R 判定口径必须升版，否则归因新旧口径混算
+    "ruleSetVersion": "R-set-v33", # 评审规则集版本：改任何 R 判定口径必须升版，否则归因新旧口径混算
     "signalLedgerMax": 600,        # 信号台账保留条数
     "signalEvalHorizons": [1, 3, 5, 10],  # 后验评估的前向 bar 数
     "signalNeutralBandPct": 2.0,   # 中性带：±2% 内不算 hit 也不算 miss

@@ -47,7 +47,7 @@ def mk_state():
     return s
 
 
-def mk_entry(s, code="sh600000", action="buy", direction="买入", rule_set="R-set-v32",
+def mk_entry(s, code="sh600000", action="buy", direction="买入", rule_set="R-set-v33",
              anchor="2026-11-21", price=120.0, engine=None):
     norm = {"code": code, "action": action, "decisionType": R.ACTION_TO_TYPE[action],
             "ruleSet": rule_set, "verdict": "BUY" if action in ("buy", "add") else "HOLD",
@@ -158,7 +158,7 @@ for i in range(5):
     mk_entry(s, code="sh601%03d" % i, action="buy", anchor="2026-11-21")
 R.eval_signal_outcomes(s, cfg)
 st = R.review_stats(s, cfg, horizon=5)
-b = st["byAction"].get("R-set-v32|buy") or {}
+b = st["byAction"].get("R-set-v33|buy") or {}
 chk("样本 5 条 < 30 → hitRate 为 None", b.get("hitRate") is None and b.get("insufficient") is True,
     str(b))
 chk("counts 照常给出", b.get("total") == 5 and b.get("ok") == 5, str(b))
@@ -170,7 +170,7 @@ for i in range(40):
     mk_entry(s, code="sh603%03d" % i, action="avoid", direction="买入", anchor="2026-11-21")
 R.eval_signal_outcomes(s, cfg)
 st = R.review_stats(s, cfg, horizon=5)
-b = st["byAction"].get("R-set-v32|buy") or {}
+b = st["byAction"].get("R-set-v33|buy") or {}
 chk("样本 40 条 → hitRate 有值", b.get("hitRate") is not None and b.get("insufficient") is False,
     str(b))
 vc = st["vetoCost"]

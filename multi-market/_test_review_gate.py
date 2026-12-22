@@ -35,7 +35,7 @@ ST = {"account": "us", "cash": 100000.0, "holdings": [], "trades": [], "config":
 CAP = {"ok": True, "cap": 20000.0, "minBuy": 300, "maxHold": 8, "nHold": 0, "bought": 0,
        "sameDayBuyMax": 2}
 TECH = {"ret20": 8.0, "pct": 1.0, "volRatio": 1.5, "comps": ["多头排列", "相对强度高"],
-        "last": 100.0, "stale": False}
+        "last": 100.0, "stale": False, "atrPct": 2.0, "base": "2026-11-24"}
 ITEM = {"code": "usAAPL", "verdict": "BUY", "action": "buy", "metrics": {"delta": 3.0}}
 PEND = {"code": "usAAPL", "delta": 3.0, "reason": "综合信号: 多头排列+1 相对强度高+1"}
 
@@ -57,11 +57,11 @@ h_below = {"usaapl": {"code": "usAAPL", "price": 9.0, "cost": 10.0, "shares": 10
 h_above = {"usaapl": {"code": "usAAPL", "price": 11.0, "cost": 10.0, "shares": 10}}
 chk("R35 现价<均价 → 拦", "R35" in gate(hold_map=h_below))
 chk("R35 现价>均价 → 不拦", "R35" not in gate(hold_map=h_above))
-chk("R41 20日>25% → 拦", "R41" in gate(tech=dict(TECH, ret20=30.0)))
-chk("R24 20日16%+量比不足 → 拦", "R24" in gate(tech=dict(TECH, ret20=20.0, pct=1.0, volRatio=1.5)))
+chk("R41 20日>35% → 拦", "R41" in gate(tech=dict(TECH, ret20=38.0)))
+chk("R24 20日≥25%+无动能 → 拦", "R24" in gate(tech=dict(TECH, ret20=26.0, pct=1.0, volRatio=1.5)))
 chk("R24 当日+3% 量比1.3 双确认 → 不拦",
-    "R24" not in gate(tech=dict(TECH, ret20=20.0, pct=3.0, volRatio=1.3)))
-chk("R24 当日+6% 不算双确认 → 拦", "R24" in gate(tech=dict(TECH, ret20=20.0, pct=6.0, volRatio=1.6)))
+    "R24" not in gate(tech=dict(TECH, ret20=26.0, pct=3.0, volRatio=1.3)))
+chk("R24 当日+6% 不算双确认 → 拦", "R24" in gate(tech=dict(TECH, ret20=26.0, pct=6.0, volRatio=1.6)))
 chk("R19 当日-8% → 拦", "R19" in gate(tech=dict(TECH, pct=-8.0)))
 chk("R19 缩量-4% delta2.2 → 拦", "R19" in gate(tech=dict(TECH, pct=-4.0, volRatio=0.5),
                                               pend_item=dict(PEND, delta=2.2)))
@@ -76,7 +76,12 @@ chk("R38 快讯买入分量不足 → 拦", "R38" in gate(pend_item=dict(PEND, r
 chk("R38 快讯买入分量3 δ3.1 → 不拦",
     "R38" not in gate(pend_item=dict(PEND, reason="快讯:利好", delta=3.1),
                       tech=dict(TECH, comps=["多头排列", "相对强度高", "20日新高"])))
-chk("stale 日K 不启用技术面拦截", gate(tech=dict(TECH, stale=True, ret20=30.0, pct=-9.0)) == [])
+chk("stale 日K → R44 数据降级禁买（fail-closed）",
+    gate(tech=dict(TECH, stale=True, ret20=30.0, pct=-9.0)) == ["R44"])
+chk("无 tech（取数失败）→ R44", gate(tech=None) == ["R44"])
+chk("缺 atrPct → R44", "R44" in gate(tech=dict(TECH, atrPct=None)))
+chk("ATR14% 5.8 > 5 → R45", "R45" in gate(tech=dict(TECH, atrPct=5.8)))
+chk("ATR14% 4.9 不触发 R45", "R45" not in gate(tech=dict(TECH, atrPct=4.9)))
 chk("预算不足 → R21", "R21" in gate(cap=dict(CAP, ok=False, cap=100.0)))
 chk("当日限买用尽 → sameDayBuyMax", "sameDayBuyMax" in gate(cap=dict(CAP, bought=2)))
 chk("满席不拦（swapGate 先卖后买）", gate(cap=dict(CAP, nHold=8, maxHold=8)) == [])
@@ -119,13 +124,13 @@ def fake_call(path, payload=None, timeout=120):
 I.call = fake_call
 import _forward_validation
 _forward_validation.observe = lambda *args, **kwargs: None
-I._tech = lambda code: (dict(TECH, ret20=30.0) if code == "usAAPL" else dict(TECH))
+I._tech = lambda code: (dict(TECH, ret20=38.0) if code == "usAAPL" else dict(TECH))
 items = [
     {"account": "us", "code": "usAAPL", "verdict": "BUY", "confidence": 75, "action": "buy",
-     "ruleSet": "R-set-v32", "metrics": {"delta": 3.0, "r1": ["多头排列", "相对强度高"], "r1Count": 2},
+     "ruleSet": "R-set-v33", "metrics": {"delta": 3.0, "r1": ["多头排列", "相对强度高"], "r1Count": 2},
      "note": "多头排列+相对强度高，R1 达标。【R1命中:多头排列+相对强度高】"},
     {"account": "us", "code": "usMSFT", "verdict": "BUY", "confidence": 75, "action": "buy",
-     "ruleSet": "R-set-v32", "metrics": {"delta": 3.0, "r1": ["多头排列", "相对强度高"], "r1Count": 2},
+     "ruleSet": "R-set-v33", "metrics": {"delta": 3.0, "r1": ["多头排列", "相对强度高"], "r1Count": 2},
      "note": "多头排列+相对强度高，R1 达标。【R1命中:多头排列+相对强度高】"},
 ]
 for item, row in zip(items, state["pendingReview"]):
