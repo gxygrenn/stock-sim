@@ -34,7 +34,7 @@ def chk(name, cond, extra=""):
         print("  FAIL  %s %s" % (name, extra))
 
 
-CFG = {"reviewStrict": True, "ruleSetVersion": "R-set-v33"}
+CFG = {"reviewStrict": True, "ruleSetVersion": "R-set-v34"}
 ITEM = {"code": "sh600000", "name": "测试股", "direction": "买入", "delta": 3.1}
 
 
@@ -234,10 +234,10 @@ try:
     it = st["pendingReview"][0]
     approved = dict(it)
     chk("队列条目带结构化 review",
-        (it.get("review") or {}).get("ruleSet") == "R-set-v33"
+        (it.get("review") or {}).get("ruleSet") == "R-set-v34"
         and (it.get("review") or {}).get("decisionType") == "buy", str(it.get("review"))[:160])
     chk("reviewLog 带 ruleSet/action",
-        (st["reviewLog"][-1].get("ruleSet") == "R-set-v33"
+        (st["reviewLog"][-1].get("ruleSet") == "R-set-v34"
          and st["reviewLog"][-1].get("action") == "buy"), str(st["reviewLog"][-1])[:160])
     chk("信号台账落一条", len(st.get("signalLedger") or []) == 1)
     chk("台账记了评审时价格",

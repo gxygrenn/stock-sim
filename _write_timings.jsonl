@@ -575,3 +575,27 @@
 {"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 2408, "ts": "2026-12-23 23:34:19.126", "waited_ms": 1}
 {"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 2408, "ts": "2026-12-23 23:34:19.631", "waited_ms": 1, "held_ms": 506, "err": null}
 {"ev": "start", "file": "_git", "who": "_daily_commit", "pid": 2408, "ts": "2026-12-23 23:34:19.826", "waited_ms": 0}
+{"ev": "end", "file": "_git", "who": "_daily_commit", "pid": 2408, "ts": "2026-12-23 23:36:46.061", "waited_ms": 0, "held_ms": 146235, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 13264, "ts": "2026-12-23 23:46:11.026", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 13264, "ts": "2026-12-23 23:46:11.251", "waited_ms": 1, "held_ms": 226, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 13264, "ts": "2026-12-23 23:46:11.345", "waited_ms": 0}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 13264, "ts": "2026-12-23 23:46:11.500", "waited_ms": 0, "held_ms": 156, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 13064, "ts": "2026-12-23 23:49:17.540", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 13064, "ts": "2026-12-23 23:49:17.765", "waited_ms": 1, "held_ms": 226, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 13064, "ts": "2026-12-23 23:49:20.506", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 13064, "ts": "2026-12-23 23:49:20.659", "waited_ms": 0, "held_ms": 154, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 13064, "ts": "2026-12-23 23:49:20.662", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 13064, "ts": "2026-12-23 23:49:20.845", "waited_ms": 0, "held_ms": 183, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 13064, "ts": "2026-12-23 23:49:36.547", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 13064, "ts": "2026-12-23 23:49:36.700", "waited_ms": 1, "held_ms": 154, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 13064, "ts": "2026-12-23 23:49:39.461", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 13064, "ts": "2026-12-23 23:49:39.629", "waited_ms": 1, "held_ms": 169, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 13064, "ts": "2026-12-23 23:49:39.631", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 13064, "ts": "2026-12-23 23:49:39.797", "waited_ms": 1, "held_ms": 166, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 13064, "ts": "2026-12-23 23:49:39.799", "waited_ms": 0}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 13064, "ts": "2026-12-23 23:49:39.958", "waited_ms": 0, "held_ms": 160, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 10212, "ts": "2026-12-23 23:49:56.058", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 10212, "ts": "2026-12-23 23:49:56.257", "waited_ms": 1, "held_ms": 200, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 13132, "ts": "2026-12-23 23:51:31.389", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 13132, "ts": "2026-12-23 23:51:31.920", "waited_ms": 1, "held_ms": 531, "err": null}
+{"ev": "start", "file": "_git", "who": "_daily_commit", "pid": 13132, "ts": "2026-12-23 23:51:32.141", "waited_ms": 0}

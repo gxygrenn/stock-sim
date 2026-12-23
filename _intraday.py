@@ -551,7 +551,7 @@ def _precheck(p, s, cap, tech, hold, idx_pct=None, cb=None, total=0.0):
                 trig.append("R44")
             else:
                 if t.get("atrPct") is not None and t["atrPct"] > 5.0:
-                    parts.append("R45高波动禁买(ATR14=%.1f%%>5%%)" % t["atrPct"])
+                    parts.append("R45高波动禁买(ATR14%.1f%%>5%%)" % t["atrPct"])
                     trig.append("R45")
                 else:
                     parts.append("ATR%.1f%%" % t["atrPct"])

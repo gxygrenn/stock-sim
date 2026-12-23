@@ -1,7 +1,7 @@
 {
  "rules": {
-  "ruleSetVersion": "R-set-v33",
-  "promptSha": "8a992a6f7ad6"
+  "ruleSetVersion": "R-set-v34",
+  "promptSha": "2769e120dd5e"
  },
  "configs": {
   "cn_aggressive": "0fe94186fb72",
@@ -9,14 +9,14 @@
   "us": "f7e99d800c83"
  },
  "scripts": {
-  "_intraday.py": "a0f5b7d28b44",
+  "_intraday.py": "b105e9432333",
   "_risk.py": "4bc524a2a211",
   "_param_guard.py": "34296ead68dc",
   "_note_grounding.py": "fc7eaf3ea585",
-  "multi-market/sim_review.py": "7d7504663f48",
+  "multi-market/sim_review.py": "0bbd8f620e99",
   "multi-market/sim_signals.py": "bf623d46ea1d",
   "multi-market/sim_account.py": "141412570bd2"
  },
- "fingerprint": "d3596f2b3236593d",
- "at": "2026-12-23 23:26:58"
+ "fingerprint": "e5a0fd9ac2defe17",
+ "at": "2026-12-23 23:46:11"
 }
