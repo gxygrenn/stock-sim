@@ -23,6 +23,8 @@ import os
 import re
 import sys
 
+from _file_lock import locked
+
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.stdout.reconfigure(encoding="utf-8")
 ACCOUNTS = ("us", "cn_conservative", "cn_aggressive")
@@ -142,12 +144,13 @@ def check(states=None, root=None, save=True, quiet=False):
             d = os.path.join(root, "snap", "manifest")
             os.makedirs(d, exist_ok=True)
             rec = dict(cur, at=datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
-            if not prev or prev.get("fingerprint") != cur["fingerprint"]:
-                stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")[:-3]
-                json.dump(rec, open(os.path.join(d, "%s.json" % stamp), "w", encoding="utf-8"),
+            with locked(_prev_file(root), wait=60, who="_manifest"):
+                if not prev or prev.get("fingerprint") != cur["fingerprint"]:
+                    stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-%f")[:-3]
+                    json.dump(rec, open(os.path.join(d, "%s.json" % stamp), "w", encoding="utf-8"),
+                              ensure_ascii=False, indent=1)
+                json.dump(rec, open(_prev_file(root), "w", encoding="utf-8"),
                           ensure_ascii=False, indent=1)
-            json.dump(rec, open(_prev_file(root), "w", encoding="utf-8"),
-                      ensure_ascii=False, indent=1)
         except OSError as exc:
             lines.append("manifest 落盘失败：%s" % exc)
     if not quiet:

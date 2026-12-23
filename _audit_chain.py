@@ -13,6 +13,7 @@ hash = sha256(prev + "\n" + sort-keys 规范 JSON(原记录) + "\n" + seq + "|" 
 用法:
   python _audit_chain.py verify <path>      # 退出码 0=完整，1=损坏
 """
+import _file_lock
 import datetime
 import hashlib
 import json
@@ -82,34 +83,36 @@ def verify(path):
 
 
 def append_line(path, kind, rec):
-    """给 rec 挂上 _chain 后追加一行。链损坏 / 上次写入未以换行结尾时抛 ChainError。"""
-    rows = read_rows(path)
-    ok, checked, bad, reason = verify_rows(rows)
-    if not ok:
-        raise ChainError("哈希链已损坏（%s 第 %d 行：%s），拒绝继续追加" % (os.path.basename(path), bad, reason))
-    prev, seq = GENESIS, 0
-    for r in reversed(rows):
-        ch = r.get("_chain") if isinstance(r, dict) else None
-        if ch:
-            prev, seq = ch["hash"], ch["seq"]
-            break
-    ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    body = dict(rec)
-    body.pop("_chain", None)
-    ch = {"seq": seq + 1, "ts": ts, "kind": kind, "prev": prev,
-          "hash": _hash(prev, seq + 1, ts, kind, body)}
-    out = dict(body)
-    out["_chain"] = ch
-    need_nl = False
-    if os.path.exists(path) and os.path.getsize(path) > 0:
-        with open(path, "rb") as fp:
-            fp.seek(-1, os.SEEK_END)
-            need_nl = fp.read(1) != b"\n"
-    with open(path, "a", encoding="utf-8") as fp:
-        if need_nl:
-            fp.write("\n")
-        fp.write(json.dumps(out, ensure_ascii=False) + "\n")
-    return out
+    """给 rec 挂上 _chain 后追加一行。链损坏 / 上次写入未以换行结尾时抛 ChainError。
+    整段读取-校验-追加在文件锁里，另一方正在写就等它写完（_write_timings.jsonl 记起止时间）。"""
+    with _file_lock.locked(path, wait=120, who="audit_chain"):
+        rows = read_rows(path)
+        ok, checked, bad, reason = verify_rows(rows)
+        if not ok:
+            raise ChainError("哈希链已损坏（%s 第 %d 行：%s），拒绝继续追加" % (os.path.basename(path), bad, reason))
+        prev, seq = GENESIS, 0
+        for r in reversed(rows):
+            ch = r.get("_chain") if isinstance(r, dict) else None
+            if ch:
+                prev, seq = ch["hash"], ch["seq"]
+                break
+        ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        body = dict(rec)
+        body.pop("_chain", None)
+        ch = {"seq": seq + 1, "ts": ts, "kind": kind, "prev": prev,
+              "hash": _hash(prev, seq + 1, ts, kind, body)}
+        out = dict(body)
+        out["_chain"] = ch
+        need_nl = False
+        if os.path.exists(path) and os.path.getsize(path) > 0:
+            with open(path, "rb") as fp:
+                fp.seek(-1, os.SEEK_END)
+                need_nl = fp.read(1) != b"\n"
+        with open(path, "a", encoding="utf-8") as fp:
+            if need_nl:
+                fp.write("\n")
+            fp.write(json.dumps(out, ensure_ascii=False) + "\n")
+        return out
 
 
 def main():

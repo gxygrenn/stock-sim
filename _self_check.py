@@ -28,6 +28,8 @@ import ssl
 import sys
 import urllib.request
 
+from _file_lock import locked
+
 BASE = "https://stock-sim-us.app.workbuddy.host"
 SHARECODE = "6R7GBTHXQI"  # 2026-11-12 平台改版：所有请求必须带 sharecode，否则网关 403
 
@@ -69,9 +71,54 @@ def _ctx():
 
 
 def fetch(path):
-    req = urllib.request.Request(_url(path), headers={"User-Agent": "selfcheck/2.0"})
-    with urllib.request.urlopen(req, timeout=30, context=_ctx()) as r:
-        return json.loads(r.read().decode("utf-8"))
+    # 2026-12-23：SSL UNEXPECTED_EOF / 超时偶发，读接口最多重试 3 次避免误报「取数失败」
+    last = None
+    for i in range(3):
+        try:
+            req = urllib.request.Request(_url(path), headers={"User-Agent": "selfcheck/2.0", "Connection": "close"})
+            with urllib.request.urlopen(req, timeout=45, context=_ctx()) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            last = e
+            if i < 2:
+                __import__("time").sleep(1.5 * (i + 1))
+    raise last
+
+
+def expected_hist_labels(acct, now=None):
+    """返回 (应有最近已结算标签, 可接受末行标签集合)。美股按美东交易日口径，避免拿北京日历日误判错位。"""
+    now = now or datetime.datetime.now()
+    hm = now.hour * 60 + now.minute
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "multi-market"))
+        from sim_account import _closed_session_label as _csl, is_cn_holiday as _hol
+        from sim_time import us_dst as _us_dst
+    except Exception:
+        _csl = _us_dst = _hol = None
+    if acct == "us":
+        exp = _csl("us", now) if _csl else (now - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+        ok = {exp}
+        # 结算窗口开启前（冬令时 09:00 / 夏令时 08:00 之前），新收盘场次允许尚未结算，接受前一标签
+        dst = _us_dst(now) if _us_dst else False
+        close_min = 8 * 60 if dst else 9 * 60
+        if hm < close_min:
+            prev_exp = _csl("us", now - datetime.timedelta(days=1)) if _csl else exp
+            ok.add(prev_exp)
+        return exp, ok
+    # A股：工作日且非节假日 15:10 后应有今日行，其余时间应有上一交易日行
+    today_d = now.date()
+    is_work = today_d.weekday() < 5 and ((not _hol(now)) if _hol else True)
+    exp = _csl("cn", now) if _csl else str(today_d)
+    if is_work and hm >= 15 * 60 + 10:
+        return exp, {exp}
+    cur = now - datetime.timedelta(days=1)
+    for _ in range(15):
+        cd = cur.date()
+        if cd.weekday() < 5 and ((not _hol(cur)) if _hol else True):
+            prev_l = _csl("cn", cur) if _csl else str(cd)
+            return prev_l, {prev_l}
+        cur -= datetime.timedelta(days=1)
+    return exp, {exp}
 
 
 def fetch_any(path):
@@ -94,8 +141,11 @@ def save_snapshot(date):
     for acct, label, tag in ACCOUNTS:
         f, s = fetch_any("/api/daily_facts?account=" + acct), fetch_any("/api/state?account=" + acct)
         if f and s:
-            json.dump(f, open(os.path.join(d, "facts_%s.json" % acct), "w", encoding="utf-8"), ensure_ascii=False)
-            json.dump(s, open(os.path.join(d, "state_%s.json" % acct), "w", encoding="utf-8"), ensure_ascii=False)
+            for nm, obj in (("facts_%s.json" % acct, f), ("state_%s.json" % acct, s)):
+                fp = os.path.join(d, nm)
+                with locked(fp, wait=120, who="_self_check"):
+                    with open(fp, "w", encoding="utf-8") as fh:
+                        json.dump(obj, fh, ensure_ascii=False)
             ok.append(acct)
     print("快照已保存 %s：%s" % (d, ", ".join(ok) if ok else "全部失败"))
     return 0 if ok else 1
@@ -382,11 +432,16 @@ def check(tr, review, today, res):
                         break
 
     # C13 净值缺失 / todayPnl 不实
-    if tr["hist_last"] != today:
+    # 2026-12-23 修正：按市场真实已收盘场次标签核对（us 按美东交易日，A股 15:10 后才应有当日行）
+    try:
+        _exp_lbl, _ok_lbls = expected_hist_labels(tr.get("acct") or acct)
+    except Exception:
+        _exp_lbl, _ok_lbls = today, {today}
+    if tr["hist_last"] not in _ok_lbls:
         if re.search(r"复算|推算|估算|结算|约", full):
-            add(res, "C13", "WARN", "history 缺 %s 行（服务端结算问题），正文已按复算/约值表述，可接受" % today)
+            add(res, "C13", "WARN", "history 末行 %s 早于应有已结算行 %s（服务端尚未结算），正文已按复算/约值表述，可接受" % (tr["hist_last"], _exp_lbl))
         else:
-            add(res, "C13", "FAIL", "history 末行为 %s（缺 %s），且正文未说明为复算值" % (tr["hist_last"], today))
+            add(res, "C13", "FAIL", "history 末行为 %s（应有 %s），且正文未说明为复算值" % (tr["hist_last"], _exp_lbl))
     if tr["today_pnl_raw"] is not None and abs(tr["today_pnl_raw"]) < 1e-9 and abs(tr["float_pnl"]) > tr["total"] * 0.001:
         add(res, "C13", "FAIL", "服务端 todayPnl=0 但持仓当日浮动 %.0f 元，净值行疑似被覆盖（参见审计日志 §11）" % tr["float_pnl"])
 
@@ -470,26 +525,18 @@ def integrity(date):
         issues = []
         # E16（2026-10-24 修）：休市日（周六/周日）无当日结算属预期，「缺当日行/结算日期不符」降级 WARN；
         # 但「缺上一交易日行」是真 bug（如 cnc 10-23 行被 10-22 标签覆盖、cna 结算停止），仍判 FAIL。
-        _d = datetime.datetime.strptime(date, "%Y-%m-%d").date()
-        _wd = _d.weekday()
-        if _wd == 5:
-            prev_td = str(_d - datetime.timedelta(days=1))    # 周六 -> 周五
-        elif _wd == 6:
-            prev_td = str(_d - datetime.timedelta(days=2))    # 周日 -> 周五
-        else:
-            prev_td = date                                    # 工作日 -> 当日
-        offday = prev_td != date
-        if not last or last["date"] != date:
-            if offday:
-                issues.append(("WARN", "休市日无当日行（预期）；history 末行 %s" % (last["date"] if last else "无")))
-            else:
-                issues.append(("FAIL", "history 末行 %s，缺当日行" % (last["date"] if last else "无")))
-        if offday and (not last or last["date"] != prev_td):
-            issues.append(("FAIL", "缺上一交易日 %s 行（结算错位/停止，真缺陷）" % prev_td))
+        # 2026-12-23：用市场真实应结算标签核对（美股按美东交易日，A股按 15:10 结算窗口）
+        _exp_lbl, _ok_lbls = expected_hist_labels(acct)
+        prev_td = _exp_lbl
+        offday = False
+        if not last or last["date"] not in _ok_lbls:
+            issues.append(("FAIL", "history 末行 %s，缺应有已结算行 %s" % (
+                (last["date"] if last else "无"), "/".join(sorted(_ok_lbls)))))
         if last_settle:
-            _expect = prev_td if offday else date
-            if _expect not in last_settle.get("msg", ""):
-                issues.append(("FAIL", "末条结算日志为『%s』，应含 %s" % (last_settle.get("msg", "")[:40], _expect)))
+            # 末条结算日志应对应最后一次实际写入的标签：history 已是最新时，末条日志应含 history 末行日期
+            _expect_log = (last["date"] if (last and last["date"] in _ok_lbls) else _exp_lbl)
+            if _expect_log not in last_settle.get("msg", ""):
+                issues.append(("FAIL", "末条结算日志为『%s』，应含 %s" % (last_settle.get("msg", "")[:40], _expect_log)))
         if a.get("todayPnl") is not None and abs(a["todayPnl"]) < 1e-9 and abs(float_pnl) > total * 0.001:
             issues.append(("FAIL", "todayPnl=0 但持仓当日浮动 %.0f 元 → 净值行被覆盖" % float_pnl))
         if prev_total and abs(prev_total - total) < 1e-6:

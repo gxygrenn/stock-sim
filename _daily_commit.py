@@ -15,6 +15,8 @@ import subprocess
 import sys
 import urllib.request
 
+from _file_lock import locked
+
 BASE = "https://stock-sim-us.app.workbuddy.host"
 SHARECODE = "6R7GBTHXQI"  # 2026-11-12 平台改版：所有请求必须带 sharecode，否则网关 403
 ACCOUNTS = ["us", "cn_conservative", "cn_aggressive"]
@@ -63,8 +65,9 @@ def main():
     data, ok, fail = fetch_states()
     if data:
         os.makedirs(os.path.dirname(SNAP), exist_ok=True)
-        with open(SNAP, "w", encoding="utf-8") as f:
-            json.dump(data, f, ensure_ascii=False)
+        with locked(SNAP, wait=120, who="_daily_commit"):
+            with open(SNAP, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False)
     print("快照：成功 %s｜失败 %s｜写入 %s" % (
         ",".join(ok) or "无", ",".join(fail) or "无",
         ("%d 个账户 %.0fKB" % (len(data), os.path.getsize(SNAP) / 1024)) if os.path.exists(SNAP) else "未写入"))
@@ -79,28 +82,27 @@ def main():
         print("dry-run，未提交")
         return 0
 
-    git("add", "-A")
-    code, out = git("commit", "-m", "chore: 每日自动提交 %s（含数据快照）" % today)
-    if code != 0:
-        print("提交失败：%s" % out[:300])
-        return 1
-    hash7 = ""
-    _, h = git("rev-parse", "--short", "HEAD")
-    hash7 = h.strip()
-    print("提交成功 %s" % hash7)
-
-    for i in range(1, 4):
-        code, out = git("push", "origin", "main", timeout=180)
-        if code == 0:
-            print("推送成功（第 %d 次）" % i)
-            return 0
-        if "could not read Username" in out or "Authentication failed" in out:
-            print("推送失败：凭据缺失（不是网络问题），需要配置 PAT / gh auth login")
+    with locked(os.path.join(ROOT, "_git"), wait=900, stale_s=1200, who="_daily_commit"):
+        git("add", "-A")
+        code, out = git("commit", "-m", "chore: 每日自动提交 %s（含数据快照）" % today)
+        if code != 0:
+            print("提交失败：%s" % out[:300])
             return 1
-        print("推送第 %d 次失败：%s" % (i, out.splitlines()[-1][:120] if out else "-"))
-    _, ahead = git("rev-list", "--count", "origin/main..HEAD")
-    print("推送失败，本地领先 origin/main %s 个提交" % ahead.strip())
-    return 1
+        _, h = git("rev-parse", "--short", "HEAD")
+        print("提交成功 %s" % h.strip())
+
+        for i in range(1, 4):
+            code, out = git("push", "origin", "main", timeout=180)
+            if code == 0:
+                print("推送成功（第 %d 次）" % i)
+                return 0
+            if "could not read Username" in out or "Authentication failed" in out:
+                print("推送失败：凭据缺失（不是网络问题），需要配置 PAT / gh auth login")
+                return 1
+            print("推送第 %d 次失败：%s" % (i, out.splitlines()[-1][:120] if out else "-"))
+        _, ahead = git("rev-list", "--count", "origin/main..HEAD")
+        print("推送失败，本地领先 origin/main %s 个提交" % ahead.strip())
+        return 1
 
 
 if __name__ == "__main__":

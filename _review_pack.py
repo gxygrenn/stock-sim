@@ -25,6 +25,8 @@ import ssl
 import sys
 import urllib.request
 
+from _file_lock import locked
+
 BASE = "https://stock-sim-us.app.workbuddy.host"
 SHARECODE = "6R7GBTHXQI"  # 2026-11-12 平台改版：所有请求必须带 sharecode，否则网关 403
 
@@ -98,17 +100,21 @@ def hours_since(ts):
     return -1.0
 
 
+def _dump(path, obj):
+    """共享快照文件写入：走 _file_lock（被占等对方写完，起止时间记入 _write_timings.jsonl）。"""
+    with locked(path, wait=120, who="_review_pack"):
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(obj, f, ensure_ascii=False)
+
+
 def build(acc, label, day):
     facts = get("/api/daily_facts?account=%s" % acc)
     state = get("/api/state?account=%s" % acc)
     os.makedirs(os.path.join(SNAPDIR, day), exist_ok=True)
-    with open(os.path.join(SNAPDIR, day, "raw_%s.json" % acc), "w", encoding="utf-8") as f:
-        json.dump({"facts": facts, "state": state}, f, ensure_ascii=False)
+    _dump(os.path.join(SNAPDIR, day, "raw_%s.json" % acc), {"facts": facts, "state": state})
     # 同时写自查器认的格式，省掉一次 _self_check.py --save（写前快照，口径与 --save 一致）
-    with open(os.path.join(SNAPDIR, day, "facts_%s.json" % acc), "w", encoding="utf-8") as f:
-        json.dump(facts, f, ensure_ascii=False)
-    with open(os.path.join(SNAPDIR, day, "state_%s.json" % acc), "w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False)
+    _dump(os.path.join(SNAPDIR, day, "facts_%s.json" % acc), facts)
+    _dump(os.path.join(SNAPDIR, day, "state_%s.json" % acc), state)
 
     a = facts.get("account") or {}
     total = a.get("totalAsset") or 0
@@ -190,22 +196,26 @@ def build(acc, label, day):
     pend = state.get("pendingReview") or []
     waiting = [p for p in pend if (p.get("state") or "waiting") == "waiting"]
     approved = [p for p in pend if p.get("state") == "approved"]
+    cfg_st = state.get("config") or {}
+    w_ttl = float(cfg_st.get("reviewTTLHours", 24) or 24)
+    a_ttl = float(cfg_st.get("approvedTTLHours", 24) or 24)
     if waiting:
         lines.append("- 待评审 %d 条：" % len(waiting))
         for p in waiting:
             c = p.get("council") or {}
-            lines.append("  - %s %s｜%s｜delta %s｜已等 %sh｜初审 %s%s" % (
+            age_w = hours_since(p.get("queuedAt") or p.get("time"))
+            lines.append("  - %s %s｜%s｜delta %s｜已等 %sh｜评审TTL余约%sh｜初审 %s%s" % (
                 p.get("name"), p.get("code"), p.get("direction"), num(p.get("delta"), 1),
-                num(hours_since(p.get("queuedAt") or p.get("time")), 1),
+                num(age_w, 1), num(max(0.0, w_ttl - age_w) if age_w >= 0 else w_ttl, 1),
                 c.get("verdict") or "无", ("（" + c.get("veto") + "）") if c.get("veto") else ""))
     else:
         lines.append("- 待评审 0 条")
     if approved:
-        lines.append("- 已批准待成交 %d 条（保质期 24h，剩余不足会作废重评）：" % len(approved))
+        lines.append("- 已批准待成交 %d 条（服务端保质期 approvedTTLHours=%.0fh，按盘中时间计；下表剩余为墙钟约值，剩余不足会作废重评）：" % (len(approved), a_ttl))
         for p in approved:
             age = hours_since(p.get("reviewedAt") or p.get("time"))
-            lines.append("  - %s %s｜%s｜已等 %sh，剩 %sh" % (
-                p.get("name"), p.get("code"), p.get("direction"), num(age, 1), num(max(0, 24 - age), 1)))
+            lines.append("  - %s %s｜%s｜墙钟已等 %sh，墙钟约剩 %sh" % (
+                p.get("name"), p.get("code"), p.get("direction"), num(age, 1), num(max(0, a_ttl - age), 1)))
 
     # 信号 Top
     sig = state.get("signals") or {}
@@ -250,8 +260,21 @@ def build(acc, label, day):
     notes = []
     if facts.get("scanErr"):
         notes.append("scanErr=%s" % facts["scanErr"])
-    if hist and hist[-1].get("date") != day:
-        notes.append("history 末行为 %s，与今日 %s 不符（结算错位，当日盈亏须复算）" % (hist[-1].get("date"), day))
+    # 2026-12-23 修正：美股 history 标签按美东交易日，最近已收盘场次的标签通常就是北京「昨日」，
+    # 不能拿北京日历日直接比对误判「结算错位」。改用美东最近已收盘交易日标签判定。
+    _exp_h = day
+    if acc == "us":
+        try:
+            import sys as _sys, os as _os
+            _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), "multi-market"))
+            from sim_account import _closed_session_label as _csl_us
+            _exp_h = _csl_us("us")
+        except Exception:
+            _exp_h = (datetime.datetime.now() - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
+    if hist and hist[-1].get("date") != _exp_h:
+        notes.append("history 末行为 %s，最近应已结算标签为 %s（尚未结算，盈亏按复算并标约）" % (hist[-1].get("date"), _exp_h))
+    elif acc == "us" and hist:
+        notes.append("美股最近已收盘场次标签 %s 已入 history（美东日历口径，属正常结算）" % hist[-1].get("date"))
     lines.append("- 系统：lastScan %s｜regime %s(%s)｜冷却表 %d 条｜%s" % (
         facts.get("lastScan") or "-", reg.get("tier") or "-", num(reg.get("score")), len(state.get("reviewed") or {}),
         "；".join(notes) if notes else "无异常"))
@@ -397,8 +420,9 @@ def main():
     if not args.account:
         text = text.rstrip("\n") + "\n\n" + cross_account_section() + "\n"
     out = os.path.join(LOGDIR, "%s-复盘事实包.md" % args.date)
-    with open(out, "w", encoding="utf-8") as f:
-        f.write(text)
+    with locked(out, wait=120, who="_review_pack"):
+        with open(out, "w", encoding="utf-8") as f:
+            f.write(text)
     if args.print:
         print(text)
     print("事实包已生成：%s（%d 字符，约 %.1f KB）" % (out, len(text), len(text.encode("utf-8")) / 1024))

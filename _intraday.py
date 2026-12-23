@@ -28,14 +28,14 @@ R1 六分量（对齐 sim_signals.tech_score 口径）/R12/R19/R24/R38/R39/R41/R
 _reviews.json 格式（2026-12-08 起结构化；服务端有落库前护栏，缺字段会被拒收）:
   [{"account":"us","code":"usPLTR","verdict":"HOLD","confidence":60,"note":"..."},
    {"account":"cn_aggressive","code":"sz000002","verdict":"SELL","confidence":72,
-    "action":"reduce","qtyMode":"half","ruleSet":"R-set-v33",
+    "action":"reduce","qtyMode":"half","ruleSet":"R-set-v34",
     "metrics":{"delta":1.2,"r1":["多头排列"],"r1Count":1,"volRatio":0.8,"ret20":-3.1,"pct":-1.2},
     "note":"R23 提前减半…【R23减半:累-3.1%/日-1.2%/delta1.2/分量1】"}]
 
   字段约定：
     candidateId  从同一轮 waiting 清单复制，禁止按股票代码补填；缺 ID 的历史服务仍支持旧协议
     action      八态 buy/add/hold/watch/reduce/sell/avoid/alert（缺省按 verdict 推导）
-    ruleSet     评审规则集版本，固定填 "R-set-v33"（改 R 口径必须升版）
+    ruleSet     评审规则集版本，固定填 "R-set-v34"（改 R 口径必须升版）
     2026-12-22 起 R44（数据降级禁买：日K缺失/滞后或量比/ATR 不可得）、
     R45（ATR14% >5% 高波动禁买）在本地硬闸门与预检行生效（R-set-v32→v33）。
     metrics     delta 必填（执行类）；r1 只能填六项封闭清单里的分量名
@@ -54,6 +54,8 @@ import sys
 import time
 import urllib.error
 import urllib.request
+
+from _file_lock import locked
 
 BASE = "https://stock-sim-us.app.workbuddy.host"
 SHARECODE = "6R7GBTHXQI"  # 2026-11-12 平台改版：所有请求必须带 sharecode，否则网关 403
@@ -96,6 +98,7 @@ def _trend(code):
         if len(bars) < 22:
             val = None
         else:
+            _BARS_DATES_CACHE[code] = sorted({str(b[0])[:10] for b in bars if b and b[0]})
             c = [b[2] for b in bars]
             val = ((c[-1] / c[-21] - 1) * 100, (c[-1] / c[-2] - 1) * 100)
     except Exception:
@@ -252,6 +255,7 @@ def _tech(code):
             import server as _srv
             _SERVER = _srv
         bars = _SERVER.fetch_kline(code, 80)
+        _BARS_DATES_CACHE[code] = sorted({str(b[0])[:10] for b in bars if b and b[0]})
         if len(bars) >= 22:
             c = [b[2] for b in bars]
             hi = [b[3] for b in bars]
@@ -289,6 +293,213 @@ def _tech(code):
         val = None
     _TECH_CACHE[code] = val
     return val
+
+
+_BARS_DATES_CACHE = {}
+
+
+def _bar_dates(code):
+    """近 35 根日K的交易日期列表（升序 'YYYY-MM-DD'），用于按交易日计回补间隔。"""
+    code = (code or "").lower()
+    if code in _BARS_DATES_CACHE:
+        return _BARS_DATES_CACHE[code]
+    out = []
+    try:
+        global _SERVER
+        if _SERVER is None:
+            sys.path.insert(0, os.path.join(ROOT_DIR, "multi-market"))
+            import server as _srv
+            _SERVER = _srv
+        bars = _SERVER.fetch_kline(code, 35)
+        out = sorted({str(b[0])[:10] for b in (bars or []) if b and b[0]})
+    except Exception:
+        out = []
+    _BARS_DATES_CACHE[code] = out
+    return out
+
+
+ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def _to_session_date(ts, is_us):
+    """成交时间（北京时间字符串）→ 所属交易场次日期（美股按美东日期，A股按北京日期）。"""
+    if not ts:
+        return ""
+    ts = str(ts)[:19]
+    if not is_us:
+        return ts[:10]
+    try:
+        from zoneinfo import ZoneInfo
+        dt = datetime.datetime.strptime(ts, "%Y-%m-%d %H:%M:%S")
+        dt = dt.replace(tzinfo=ZoneInfo("Asia/Shanghai"))
+        return dt.astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    except Exception:
+        try:
+            return (datetime.datetime.strptime(ts[:16], "%Y-%m-%d %H:%M")
+                    - datetime.timedelta(hours=13)).strftime("%Y-%m-%d")
+        except Exception:
+            return ts[:10]
+
+
+def _trade_days_between(d0, d1, dates):
+    """d0（不含）到 d1（含）之间的交易日数；日K日期缺失时用工作日近似。"""
+    if not d0 or not d1 or d0 >= d1:
+        return 0
+    if dates:
+        return sum(1 for d in dates if d0 < d <= d1)
+    n, cur, end = 0, datetime.datetime.strptime(d0, "%Y-%m-%d").date(), datetime.datetime.strptime(d1, "%Y-%m-%d").date()
+    while cur < end:
+        cur += datetime.timedelta(days=1)
+        if cur.weekday() < 5:
+            n += 1
+    return n
+
+
+def _rebuy_info(code, s, price):
+    """近 5 / 20 个交易日卖出留证（只读，不改门槛）。
+
+    返回 dict：
+      same: (prem%, sell_px, sell_time) 或 None —— 同一交易场次卖出（R17/R32）
+      r20:  (prem%, n_td, sell_px, sell_time) 或 None —— 近 5 个交易日最近一笔卖出（R20）
+      r25:  (prem%, n_td, sell_px, sell_time) 或 None —— 第 6~20 交易日最近一笔亏损/止损卖出（R25）
+      line: 供摘要直接打印的一行文本
+    """
+    code_l = (code or "").lower()
+    is_us = code_l.startswith("us")
+    cur_sess = _et_now().strftime("%Y-%m-%d") if is_us else datetime.datetime.now().strftime("%Y-%m-%d")
+    dates = _bar_dates(code_l)
+    sells = [t for t in (s.get("trades") or [])
+             if (t.get("code") or "").lower() == code_l
+             and str(t.get("side") or t.get("direction") or "") == "卖出"
+             and (t.get("price") or 0) > 0 and t.get("time")]
+    sells.sort(key=lambda t: str(t.get("time")), reverse=True)
+    px = float(price or 0)
+    info = {"same": None, "r20": None, "r25": None, "line": ""}
+    parts = []
+    for t in sells:
+        sd = _to_session_date(t.get("time"), is_us)
+        ntd = _trade_days_between(sd, cur_sess, dates)
+        sp = float(t["price"])
+        prem = (px / sp - 1) * 100.0 if px > 0 else None
+        if ntd == 0:
+            if info["same"] is None and prem is not None:
+                info["same"] = (prem, sp, str(t["time"]))
+                parts.append("同场卖出%s@%s 溢价%+.2f%%" % (str(t["time"])[5:16], _fmt_p(sp), prem))
+            continue
+        if ntd <= 5 and info["r20"] is None and prem is not None:
+            info["r20"] = (prem, ntd, sp, str(t["time"]))
+            tag = "⛔>1%" if prem > 1.0 else "≤1%"
+            parts.append("近%d交易日卖价%s@%s 溢价%+.2f%%%s" % (ntd, str(t["time"])[5:16], _fmt_p(sp), prem, tag))
+        if 6 <= ntd <= 20 and info["r25"] is None and prem is not None:
+            loss_sell = ((t.get("pnl") is not None and t.get("pnl") < 0)
+                         or (t.get("pnlPct") is not None and t.get("pnlPct") < 0)
+                         or ("止损" in str(t.get("reason") or "")))
+            if loss_sell:
+                info["r25"] = (prem, ntd, sp, str(t["time"]))
+                tag = "⛔≥10%" if prem >= 10.0 else "<10%"
+                parts.append("止损/亏卖隔%d交易日@%s 溢价%+.2f%%%s" % (ntd, _fmt_p(sp), prem, tag))
+    if not parts:
+        info["line"] = "近20交易日无本账户卖出记录"
+    else:
+        info["line"] = "｜".join(parts)
+    return info
+
+
+def _fmt_p(v):
+    try:
+        return ("%.3f" % float(v)).rstrip("0").rstrip(".")
+    except Exception:
+        return str(v)
+
+
+def _r39_status(cb):
+    """返回 (active: bool, until_str: 'YYYY-MM-DD HH:MM:SS', until_dt: datetime|None)。"""
+    if not cb or str(cb.get("recommendation") or "").upper() not in ("HALTED", "COOLDOWN"):
+        return False, "", None
+    until = ""
+    for r in cb.get("triggered_rules") or []:
+        if r.get("active_until"):
+            until = str(r["active_until"])[:19].replace("T", " ")
+            break
+    udt = None
+    active = True
+    if until:
+        try:
+            udt = datetime.datetime.strptime(until, "%Y-%m-%d %H:%M:%S")
+            active = datetime.datetime.now() < udt
+        except Exception:
+            active = True
+    return active, until, udt
+
+
+def _is_strong_buy(p, tech):
+    """强候选口径（2026-12-23 复盘拍板）：BUY 方向且 δ≥5.0 或 R1 强势分量≥4（R44 数据降级除外）。"""
+    if (p.get("direction") or "") != "买入":
+        return False
+    t = tech or {}
+    d = abs(float(p.get("delta") or 0))
+    ncomp = len(t.get("comps") or [])
+    return d >= 5.0 or ncomp >= 4
+
+
+def _cur_px(code, tech, hold_map=None):
+    t = tech or {}
+    px = t.get("last") or 0
+    if code.lower().startswith("us"):
+        q = _live_quote(code)
+        if q and q.get("price"):
+            px = q["price"]
+    if not px and hold_map:
+        h = hold_map.get((code or "").lower())
+        px = (h or {}).get("price") or 0
+    return px
+
+
+R39_PROTECT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_r39_protect.json")
+
+
+def _protect_load():
+    try:
+        d = json.load(open(R39_PROTECT_FILE, encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except Exception:
+        return {}
+
+
+def _protect_save(d):
+    try:
+        with locked(R39_PROTECT_FILE, wait=30, who="_intraday.r39"):
+            json.dump(d, open(R39_PROTECT_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    except Exception:
+        try:
+            json.dump(d, open(R39_PROTECT_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        except Exception:
+            pass
+
+
+def _protect_put(acc, p, tech, price, until, note=""):
+    key = "%s:%s" % (acc, (p.get("code") or "").lower())
+    d = _protect_load()
+    old = d.get(key) or {}
+    row = dict(old)
+    row.update({
+        "account": acc, "code": (p.get("code") or "").lower(), "name": p.get("name"),
+        "delta": p.get("delta"), "nComp": len((tech or {}).get("comps") or []),
+        "queuedAt": p.get("queuedAt"), "candidateId": p.get("candidateId"),
+        "unfreezeAt": until, "lastPrice": price, "lastNote": (note or old.get("lastNote") or "")[:120],
+    })
+    if not old:
+        row["firstProtectedAt"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        row["protectPrice"] = price
+    row["lastSeenAt"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    d[key] = row
+    # 清理 7 天前的陈旧记录
+    cutoff = (datetime.datetime.now() - datetime.timedelta(days=7)).strftime("%Y-%m-%d")
+    for k in list(d.keys()):
+        if str(d[k].get("firstProtectedAt") or "")[:10] < cutoff:
+            d.pop(k, None)
+    _protect_save(d)
+    return row
 
 
 def _precheck(p, s, cap, tech, hold, idx_pct=None, cb=None, total=0.0):
@@ -340,7 +551,7 @@ def _precheck(p, s, cap, tech, hold, idx_pct=None, cb=None, total=0.0):
                 trig.append("R44")
             else:
                 if t.get("atrPct") is not None and t["atrPct"] > 5.0:
-                    parts.append("R45高波动禁买(ATR14%.1f%%>5%%)" % t["atrPct"])
+                    parts.append("R45高波动禁买(ATR14=%.1f%%>5%%)" % t["atrPct"])
                     trig.append("R45")
                 else:
                     parts.append("ATR%.1f%%" % t["atrPct"])
@@ -387,6 +598,23 @@ def _precheck(p, s, cap, tech, hold, idx_pct=None, cb=None, total=0.0):
                     trig.append("R24")
             else:
                 parts.append("R24未触发(20日%+.0f%%)" % r20)
+        # R20 / R25 / R32 跨日或同日回补（2026-12-23 补入预检，门槛与原 prompt 完全一致）
+        try:
+            _rb = _rebuy_info(code, s, _cur_px(code, t, hold))
+            if _rb.get("same") and _rb["same"][0] >= 0:
+                parts.append("R32同日溢价%+.2f%%(≥0)" % _rb["same"][0])
+                trig.append("R32")
+            if _rb.get("r20") and _rb["r20"][0] > 1.0:
+                _pr = _rb["r20"][0]
+                parts.append("R20跨日回补溢价%+.2f%%>1%%(隔%d日 卖%.2f，豁免须R20豁免+量比≥1.2+溢价≤5%%)" % (
+                    _pr, _rb["r20"][1], _rb["r20"][2]))
+                trig.append("R20")
+            if _rb.get("r25") and _rb["r25"][0] >= 10.0:
+                parts.append("R25止损回补溢价%+.2f%%≥10%%(隔%d日 止损价%.2f，豁免须R25豁免)" % (
+                    _rb["r25"][0], _rb["r25"][1], _rb["r25"][2]))
+                trig.append("R25")
+        except Exception:
+            pass
         if reason.startswith("快讯"):
             n = len(comps)
             if not (n >= 3 and delta >= 3.0):
@@ -501,29 +729,40 @@ CTX.verify_mode = ssl.CERT_NONE
 
 
 def call(path, payload=None, timeout=120):
-    """返回 (http_status, parsed_json_or_text)"""
+    """返回 (http_status, parsed_json_or_text)。
+
+    2026-12-23：GET 请求遇到 SSL UNEXPECTED_EOF / 连接重置 / 超时（返回 st=0）时，
+    内部最多自动重试 2 次（间隔 1.5s / 3s），避免单次抖动让整轮取数失败。
+    POST 写请求不在本层自动重发（评审写回由 review() 的 _readback 回执核对保证不重复提交）。
+    """
     data = None
-    hdr = {"User-Agent": "intraday/2.0"}
+    hdr = {"User-Agent": "intraday/2.0", "Connection": "close"}
     if payload is not None:
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         hdr["Content-Type"] = "application/json; charset=utf-8"
-    req = urllib.request.Request(_url(path), data=data, headers=hdr,
-                                 method="POST" if data is not None else "GET")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
-            body = r.read().decode("utf-8", "ignore")
-            try:
-                return r.status, json.loads(body)
-            except Exception:
-                return r.status, body[:200]
-    except urllib.error.HTTPError as e:
-        text = e.read().decode("utf-8", "ignore")
+    attempts = 3 if data is None else 1
+    last = (0, "")
+    for i in range(attempts):
+        req = urllib.request.Request(_url(path), data=data, headers=hdr,
+                                     method="POST" if data is not None else "GET")
         try:
-            return e.code, json.loads(text)
-        except ValueError:
-            return e.code, text[:160]
-    except Exception as e:
-        return 0, str(e)[:160]
+            with urllib.request.urlopen(req, timeout=timeout, context=CTX) as r:
+                body = r.read().decode("utf-8", "ignore")
+                try:
+                    return r.status, json.loads(body)
+                except Exception:
+                    return r.status, body[:200]
+        except urllib.error.HTTPError as e:
+            text = e.read().decode("utf-8", "ignore")
+            try:
+                return e.code, json.loads(text)
+            except ValueError:
+                return e.code, text[:160]
+        except Exception as e:
+            last = (0, str(e)[:160])
+            if i + 1 < attempts:
+                time.sleep(1.5 * (i + 1))
+    return last
 
 
 def retry(path, payload=None, tries=2, timeout=120):
@@ -533,8 +772,9 @@ def retry(path, payload=None, tries=2, timeout=120):
         if st == 200:
             return st, body
         last = (st, body)
-        if st in (502, 503, 504, 524):
-            time.sleep(5)
+        # st==0 为 SSL/网络传输层失败：幂等的 refresh/scan/state 重试安全（review_done 不走本函数）
+        if st == 0 or st in (429, 502, 503, 504, 524):
+            time.sleep(min(2 * (i + 1), 6))
             continue
         break
     return last
@@ -667,8 +907,75 @@ def cycle(accounts, dry):
             except Exception as _e:
                 _pk_line, _trig = "预检失败(%s)" % str(_e)[:40], []
             print("     └ 预检: %s%s" % (_pk_line, (" ｜⛔触发:" + "+".join(_trig)) if _trig else ""))
+            if (p.get("direction") or "") == "买入":
+                try:
+                    _rb = _rebuy_info(p.get("code") or "", s, _cur_px(p.get("code") or "", _t, _hold_map))
+                    print("     └ 回补留证(R17/R20/R25): %s" % _rb["line"])
+                except Exception:
+                    pass
             if p.get("candidateId"):
                 print("     └ candidateId: %s" % p["candidateId"])
+        # R39 熔断期强候选 TTL 保护（2026-12-23 复盘落地）：
+        # 仅因 R39 被 HOLD 的强候选不再出队（在 --review 中拦截），此处打印 TTL 余量并留档。
+        _cb_act, _cb_until, _cb_udt = _r39_status(_cb)
+        _ttl_h = float((s.get("config") or {}).get("reviewTTLHours", 24) or 24)
+        _wmap = {(p.get("code") or "").lower(): p for p in waiting}
+        _prot_dirty = False
+        _prot_all = _protect_load()
+        _pc_map = {(p.get("code") or "").lower(): (_tech(p.get("code") or "") or {}) for p in waiting}
+        for p in waiting:
+            _tp = _pc_map.get((p.get("code") or "").lower()) or {}
+            _only_r39 = False
+            if _cb_act and _is_strong_buy(p, _tp):
+                try:
+                    _sb = _buy_gate({"code": p.get("code"), "verdict": "BUY", "action": "buy", "note": ""},
+                                    s, p, _tp, _cap, _cb, _hold_map, total)
+                    _only_r39 = set(r for r, _ in _sb) == {"R39"}
+                except Exception:
+                    _only_r39 = False
+            if _cb_act and _only_r39:
+                age_h = hours_since(p.get("queuedAt") or p.get("time"))
+                rem_ttl = (_ttl_h - age_h) if age_h >= 0 else _ttl_h
+                cb_rem = max(0.0, (_cb_udt - datetime.datetime.now()).total_seconds() / 3600.0) if _cb_udt else None
+                _px = _cur_px(p.get("code") or "", _tp, _hold_map)
+                if not dry:
+                    _protect_put(acc, p, _tp, _px, _cb_until)
+                    _prot_dirty = True
+                if cb_rem is not None and rem_ttl < cb_rem + 0.5:
+                    _ttl_note = "⚠ 剩余TTL约%.1fh < 熔断剩余约%.1fh，将在熔断解除前过期 → 已留档，解禁后优先补核（不写reviewed冷却，scan可直接重入队）" % (rem_ttl, cb_rem)
+                else:
+                    _ttl_note = "剩余TTL约%.1fh 可覆盖熔断期 → 熔断解除后首轮优先复核" % rem_ttl
+                print("     🛡 R39保护 %s %s（δ%.1f/分量%d）：仅因熔断的 HOLD 由脚本自动留存不出队；%s" % (
+                    p.get("code"), p.get("name"), float(p.get("delta") or 0),
+                    len(_tp.get("comps") or []), _ttl_note))
+        if not _cb_act:
+            for _k, _row in sorted(_prot_all.items()):
+                if _row.get("account") != acc or _row.get("releasedAnnouncedAt"):
+                    continue
+                _u = str(_row.get("unfreezeAt") or "")
+                # 仅提示近 72h 内刚解禁的保护记录
+                _age_rel = hours_since(_u) if _u else 999
+                if not (0 <= _age_rel <= 72):
+                    continue
+                _c = (_row.get("code") or "").lower()
+                _px_now = _cur_px(_c, _tech(_c), _hold_map)
+                _p0 = _row.get("protectPrice") or _row.get("lastPrice")
+                _chg_s = ("较保护时%+.1f%%" % ((_px_now / _p0 - 1) * 100)) if (_px_now and _p0) else "现价未知"
+                _in_q = _c in _wmap
+                print("  【R39解禁优先复核】%s %s：入保护 δ%.1f/分量%d，%s；%s" % (
+                    _c, _row.get("name"), float(_row.get("delta") or 0), int(_row.get("nComp") or 0),
+                    _chg_s, ("当前在 waiting 队列，本轮优先评审" if _in_q else "当前不在队列（若信号仍达标 scan 会自动重入队；未入队则不凭空写回）")))
+                if not dry:
+                    _row["releasedAnnouncedAt"] = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    _prot_all[_k] = _row
+                    _prot_dirty = True
+        if _prot_dirty and not dry:
+            # 重新读盘后仅写入本次新增的 releasedAnnouncedAt 标记，避免覆盖上面循环里 _protect_put 写入的新记录
+            _fresh = _protect_load()
+            for _k, _row in _prot_all.items():
+                if _row.get("releasedAnnouncedAt") and _k in _fresh:
+                    _fresh[_k]["releasedAnnouncedAt"] = _row["releasedAnnouncedAt"]
+            _protect_save(_fresh)
         if appr:
             print("  approved 待成交 %d：%s" % (len(appr), "、".join(
                 "%s(等%.1fh)" % (p.get("name"), hours_since(p.get("reviewedAt") or p.get("time")))
@@ -790,14 +1097,15 @@ def _hb(stage, **info):
     """阶段心跳（2026-12-20）：每完成一段写 snap/heartbeat.json，供 `--health` 发现卡死/漏轮。"""
     try:
         os.makedirs(os.path.dirname(HB_FILE), exist_ok=True)
-        try:
-            data = json.load(open(HB_FILE, encoding="utf-8"))
-        except Exception:
-            data = {}
-        rec = {"ts": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "ok": True}
-        rec.update(info)
-        data[stage] = rec
-        json.dump(data, open(HB_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        with locked(HB_FILE, wait=60, who="_intraday.hb"):
+            try:
+                data = json.load(open(HB_FILE, encoding="utf-8"))
+            except Exception:
+                data = {}
+            rec = {"ts": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), "ok": True}
+            rec.update(info)
+            data[stage] = rec
+            json.dump(data, open(HB_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     except Exception:
         pass
 
@@ -889,6 +1197,25 @@ def _buy_gate(it, s, pend_item, tech, cap, cb, hold_map, total):
         px = h.get("price") or t.get("last")
         if px and px < float(h["cost"]) * 0.9999:
             out.append(("R35", "浮亏加仓：现价 %.2f < 均价 %.2f" % (px, h["cost"])))
+    # R20 / R25 跨日回补硬闸门（2026-12-23 补入，门槛严格对齐 prompt，不改阈值）：
+    # 豁免条件严格按原条文——R20 须溢价≤5% 且量比≥1.2 且 note 带 R20豁免；R25 须量比≥1.5、溢价≤20% 且 note 带 R25豁免。
+    try:
+        _note = str(it.get("note") or "")
+        _rb = _rebuy_info(code, s, _cur_px(code, t, hold_map))
+        if _rb.get("r20") and _rb["r20"][0] > 1.0:
+            _pr = _rb["r20"][0]
+            _ok_ex = (_pr <= 5.0 and vr is not None and vr >= 1.2 and "R20豁免" in _note)
+            if not _ok_ex:
+                out.append(("R20", "跨日回补溢价 %+.2f%%>1%%（隔%d交易日，卖价 %s @%s），无有效 R20 豁免" % (
+                    _pr, _rb["r20"][1], _fmt_p(_rb["r20"][2]), str(_rb["r20"][3])[5:16])))
+        if _rb.get("r25") and _rb["r25"][0] >= 10.0:
+            _pr = _rb["r25"][0]
+            _ok_ex = (vr is not None and vr >= 1.5 and _pr <= 20.0 and "R25豁免" in _note)
+            if not _ok_ex:
+                out.append(("R25", "止损后追高回补溢价 %+.2f%%≥10%%（隔%d交易日，止损卖价 %s），无有效 R25 豁免" % (
+                    _pr, _rb["r25"][1], _fmt_p(_rb["r25"][2]))))
+    except Exception as _e:
+        print("  ⚠ R20/R25 回补校验异常（%s），交服务端/复核" % str(_e)[:50])
     if not fresh:
         out.append(("R44", "数据降级（日K缺失/滞后或量比/ATR 不可得）→ 禁买"))
     else:
@@ -1000,7 +1327,7 @@ def review(path):
     except Exception as exc:                       # 本地校验不可用 → 交给服务端
         _R = None
         print("  （本地预校验不可用：%s，直接写回）" % exc)
-    ok = bad = 0
+    ok = bad = protected_cnt = 0
     _state_cache = {}
 
     # 上次运行遗留的待确认写入：先回读归类，绝不自动重发
@@ -1020,7 +1347,8 @@ def review(path):
                             "ok": bool(rb.get("landed")), "http": 0, "readback": rb,
                             "candidateId": e.get("candidateId"), "requestHash": e.get("requestHash"),
                             "leftover": True})
-        _pending_save(keep)
+        with locked(PENDING_FILE, wait=60, who="_intraday.pending"):
+            _pending_save(keep)
 
     def _get_state(acc):
         if acc not in _state_cache:
@@ -1090,6 +1418,57 @@ def review(path):
         if require_id and (pending or {}).get("candidateId") != cid:
             pending = None
         waiting = pending and (pending.get("state") or "waiting") == "waiting"
+        # 自动补齐 rebuy 留证结构化字段（2026-12-23）：避免 note 写到 R20/R25「回补/回买」时
+        # 因自由文本正则未匹配三数字被服务端 rebuy_missing_evidence 拒收。有结构化 rebuy 时服务端直接采信。
+        if waiting and not isinstance(it.get("rebuy"), dict):
+            _nd = str(it.get("note") or "")
+            if any(k in _nd for k in ("回补", "回买", "R20", "R25", "R17", "R32")) or str(it.get("verdict") or "").upper() == "BUY":
+                _sells = [t for t in (ctx["s"].get("trades") or [])
+                          if (t.get("code") or "").lower() == code
+                          and str(t.get("side") or "") == "卖出" and (t.get("price") or 0) > 0]
+                _sells.sort(key=lambda t: str(t.get("time") or ""), reverse=True)
+                if _sells:
+                    _t_tmp = None
+                    try:
+                        _t_tmp = _tech(code)
+                    except Exception:
+                        pass
+                    _px_c = _cur_px(code, _t_tmp, ctx["hold"])
+                    if _px_c:
+                        it = dict(it, rebuy={"sellPrice": float(_sells[0]["price"]), "price": float(_px_c)})
+        # R39 强候选不出队保护（2026-12-23）：熔断生效期间，若某 BUY 候选模拟 BUY 的硬拦截只有 R39，
+        # 而评审给出的 HOLD 也是因熔断（note 含 R39/熔断），则不 POST review_done、不写冷却，让它留在 waiting 队列。
+        # 这样既不违反 R39（熔断期绝不会买入），又避免强候选被出队作废；其余技术原因 HOLD 照常写回出队。
+        if (waiting and str(it.get("verdict") or "").upper() == "HOLD"
+                and (pending.get("direction") or "") == "买入"
+                and _is_strong_buy(pending, None)):
+            _cb_a, _cb_u, _ = _r39_status(ctx.get("cb"))
+            _nt = str(it.get("note") or "")
+            if _cb_a and ("R39" in _nt or "熔断" in _nt):
+                _t_rb = None
+                try:
+                    _t_rb = _tech(code)
+                except Exception:
+                    _t_rb = None
+                # 分量需用完整 tech 复核强候选口径
+                if _is_strong_buy(pending, _t_rb):
+                    _sim_buy = dict(it, verdict="BUY", action="buy", note="")
+                    try:
+                        _bb = _buy_gate(_sim_buy, ctx["s"], pending, _t_rb, ctx["cap"],
+                                        ctx["cb"], ctx["hold"], ctx["total"])
+                    except Exception:
+                        _bb = [("R39", "fallback")]
+                    if set(r for r, _ in _bb) == {"R39"}:
+                        _px_now = _cur_px(code, _t_rb, ctx["hold"])
+                        _protect_put(acc, pending, _t_rb, _px_now, _cb_u, _nt)
+                        _log_submitted({"time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                                        "account": acc, "code": it.get("code"), "verdict": "HOLD",
+                                        "respVerdict": "PROTECTED_NOT_SENT", "ok": True, "http": 0,
+                                        "r39Protected": True, "candidateId": cid})
+                        protected_cnt += 1
+                        print("  🛡 R39强候选留存 %-10s δ%.1f：模拟 BUY 仅触 R39（熔断至 %s）→ 不写 review_done 出队，保留 waiting 待解禁复核" % (
+                            code, float(pending.get("delta") or 0), _cb_u[:16]))
+                        continue
         if _R is not None and (not require_id or waiting):
             it = _fill_delta(acc, it)
             rv = _R.validate_review(it, {"reviewStrict": True, "ruleSetVersion": _R.RULE_SET_VERSION}, pending)
@@ -1158,7 +1537,8 @@ def review(path):
         entry = {"id": "%s-%s" % (acc, request_hash), "account": acc,
                  "code": it.get("code"), "verdict": it.get("verdict"), "ts": ts,
                  "candidateId": cid, "requestHash": request_hash}
-        _pending_save([x for x in _pending_load() if x.get("id") != entry["id"]] + [entry])
+        with locked(PENDING_FILE, wait=60, who="_intraday.pending"):
+            _pending_save([x for x in _pending_load() if x.get("id") != entry["id"]] + [entry])
         st, resp = call("/api/review_done?account=%s" % acc, body, timeout=45)
         good = bool(st == 200 and isinstance(resp, dict) and resp.get("ok")
                     and (not require_id or resp.get("candidateId") == cid))
@@ -1176,7 +1556,8 @@ def review(path):
                 print("  回读 %s %s：未落库（%s）→ 不自动重发，下轮重评"
                       % (acc, it.get("code"), rb.get("why")))
         if not (cid and rb and rb.get("landed") is None):
-            _pending_save([x for x in _pending_load() if x.get("id") != entry["id"]])
+            with locked(PENDING_FILE, wait=60, who="_intraday.pending"):
+                _pending_save([x for x in _pending_load() if x.get("id") != entry["id"]])
         if not good and isinstance(resp, dict) and resp.get("violations"):
             print("  服务端拒收 %-10s：%s" % (
                 body.get("code"),
@@ -1195,10 +1576,85 @@ def review(path):
                         "ok": good, "http": st, "readback": rb, "grounding": grounding})
         ok += 1 if good else 0
         bad += 0 if good else 1
-    print("写回完成：%d 成功 / %d 失败" % (ok, bad))
+    print("写回完成：%d 成功 / %d 失败（另有 %d 条 R39 强候选保护留存、未出队）" % (ok, bad, protected_cnt))
     _hb("review", accounts=sorted({str(it.get("account")) for it in items}), total=len(items),
-        ok=ok, bad=bad)
+        ok=ok, bad=bad, r39Protected=protected_cnt)
     return 0 if bad == 0 else 1
+
+
+def settle_check(accounts):
+    """收盘结算保底（只读判断 + 服务端幂等 /api/settle，2026-12-23 新增）。
+
+    背景：线上 worker 在云端沙箱无请求时会挂起，且休市时段每 4h 才到期一次；
+    A股 15:10 后、美股 09:00（冬令时）后若一直无请求，history 会一直缺最近一个已收盘交易日行。
+    本函数严格复刻线上自动结算的安全窗口与幂等语义（/api/settle 不带 date_str，
+    服务端 settle() 用 _closed_session_label 并在已结算时提前 return None，零副作用）：
+      - 先读 state 比对 history 末行，已 >= 应有标签直接跳过（不 POST）；
+      - 不在安全窗口（A股 15:10 后工作日；美股收盘后 09:05~16:55 冬令时 / 08:05~15:55 夏令时）不强写；
+      - POST /api/settle 后重新 GET state 核验新增行并打印。
+    """
+    try:
+        sys.path.insert(0, os.path.join(ROOT_DIR, "multi-market"))
+        from sim_account import _closed_session_label as _csl, is_cn_holiday as _hol
+        from sim_time import us_dst as _us_dst
+    except Exception as _e:
+        _csl = None
+        _us_dst = None
+        _hol = None
+    now = datetime.datetime.now()
+    hm = now.hour * 60 + now.minute
+    out_ok = True
+    for acc in accounts:
+        st, s = call("/api/state?account=%s&readOnly=1" % acc, timeout=45)
+        if st != 200 or not isinstance(s, dict):
+            print("[settle] %s state 读取失败 HTTP %s" % (acc, st))
+            out_ok = False
+            continue
+        is_us = (acc == "us")
+        market = "us" if is_us else "cn"
+        try:
+            exp_label = _csl(market, now) if _csl else now.strftime("%Y-%m-%d")
+        except Exception:
+            exp_label = now.strftime("%Y-%m-%d")
+        rows = sorted(s.get("history") or [], key=lambda r: r.get("date") or "")
+        last_d = rows[-1]["date"] if rows else ""
+        if is_us:
+            if _us_dst is not None:
+                dst = _us_dst(now)
+            else:
+                try:
+                    from zoneinfo import ZoneInfo
+                    dst = datetime.datetime.now(ZoneInfo("America/New_York")).dst() != datetime.timedelta(0)
+                except Exception:
+                    dst = False
+            ope, close = (16 * 60, 8 * 60) if dst else (17 * 60, 9 * 60)
+            in_win = (close + 5) <= hm < (ope - 5)
+            win_desc = "08:05~15:55" if dst else "09:05~16:55"
+        else:
+            non_hol = (not _hol(now)) if _hol else True
+            in_win = now.weekday() < 5 and non_hol and hm >= (15 * 60 + 10)
+            win_desc = "工作日15:10后"
+        if last_d >= exp_label:
+            print("[settle] %s 已是最新（history 末行 %s = 应有 %s），零写入" % (acc, last_d, exp_label))
+            continue
+        if not in_win:
+            print("[settle] %s history 末行 %s < 应有 %s，但当前不在安全结算窗口（%s），不强写" % (
+                acc, last_d or "无", exp_label, win_desc))
+            continue
+        pst, pbody = call("/api/settle?account=%s" % acc, {}, timeout=90)
+        st2, s2 = call("/api/state?account=%s&readOnly=1" % acc, timeout=45)
+        new_last = ""
+        new_total = None
+        if st2 == 200 and isinstance(s2, dict) and (s2.get("history") or []):
+            r_last = sorted(s2["history"], key=lambda r: r.get("date") or "")[-1]
+            new_last, new_total = r_last.get("date") or "", r_last.get("total")
+        if new_last >= exp_label and new_last > last_d:
+            print("[settle] ✅ %s 补结算成功：%s（total %.2f，大盘记录标签 %s）" % (
+                acc, exp_label, float(new_total or 0), new_last))
+        else:
+            print("[settle] ⚠ %s 已调 /api/settle（HTTP %s），history 末行仍为 %s（服务端幂等/窗口判断），未强写" % (
+                acc, pst, new_last or last_d))
+    return 0 if out_ok else 1
 
 
 def main():
@@ -1209,8 +1665,12 @@ def main():
     ap.add_argument("--review", default=None)
     ap.add_argument("--flush", action="store_true")
     ap.add_argument("--health", action="store_true")
+    ap.add_argument("--settle", action="store_true", help="幂等检查并触发安全窗口内的收盘结算（无 LLM 成本）")
     ap.add_argument("--snap", default=None)
     args = ap.parse_args()
+    if args.settle:
+        accs = [a.strip() for a in args.accounts.split(",") if a.strip() in ALL]
+        return settle_check(accs or None or ALL)
     if args.health:
         accs = [a.strip() for a in args.accounts.split(",") if a.strip() in ALL]
         return health(accs or None, args.snap)
