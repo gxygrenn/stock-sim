@@ -6,7 +6,7 @@
  "configs": {
   "cn_aggressive": "0fe94186fb72",
   "cn_conservative": "b871b33ba84a",
-  "us": "f7e99d800c83"
+  "us": "6e01fb545673"
  },
  "scripts": {
   "_intraday.py": "b105e9432333",
@@ -17,6 +17,6 @@
   "multi-market/sim_signals.py": "bf623d46ea1d",
   "multi-market/sim_account.py": "141412570bd2"
  },
- "fingerprint": "e5a0fd9ac2defe17",
- "at": "2026-12-23 23:46:11"
+ "fingerprint": "e97fd30f5a5b7140",
+ "at": "2026-12-24 23:27:28"
 }
