@@ -4,8 +4,8 @@
   "promptSha": "2769e120dd5e"
  },
  "configs": {
-  "cn_aggressive": "0fe94186fb72",
-  "cn_conservative": "b871b33ba84a",
+  "cn_aggressive": "536b0e525897",
+  "cn_conservative": "dbd293d74224",
   "us": "6e01fb545673"
  },
  "scripts": {
@@ -17,6 +17,6 @@
   "multi-market/sim_signals.py": "bf623d46ea1d",
   "multi-market/sim_account.py": "141412570bd2"
  },
- "fingerprint": "e97fd30f5a5b7140",
- "at": "2026-12-24 23:49:13"
+ "fingerprint": "bde56e6cc56b718d",
+ "at": "2026-12-25 17:48:50"
 }
