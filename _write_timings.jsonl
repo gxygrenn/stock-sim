@@ -3431,3 +3431,13 @@
 {"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 22588, "ts": "2026-12-25 23:51:28.831", "waited_ms": 1}
 {"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 22588, "ts": "2026-12-25 23:51:29.569", "waited_ms": 1, "held_ms": 739, "err": null}
 {"ev": "start", "file": "_git", "who": "_daily_commit", "pid": 22588, "ts": "2026-12-25 23:51:30.091", "waited_ms": 0}
+{"ev": "end", "file": "_git", "who": "_daily_commit", "pid": 22588, "ts": "2026-12-25 23:51:34.321", "waited_ms": 0, "held_ms": 4230, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 25324, "ts": "2026-12-26 01:21:12.471", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 25324, "ts": "2026-12-26 01:21:13.163", "waited_ms": 1, "held_ms": 693, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 4196, "ts": "2026-12-26 03:20:43.283", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 4196, "ts": "2026-12-26 03:20:44.008", "waited_ms": 1, "held_ms": 726, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 21976, "ts": "2026-12-26 04:20:47.876", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 21976, "ts": "2026-12-26 04:20:48.539", "waited_ms": 1, "held_ms": 664, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 25888, "ts": "2026-12-26 23:51:00.905", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 25888, "ts": "2026-12-26 23:51:01.661", "waited_ms": 1, "held_ms": 757, "err": null}
+{"ev": "start", "file": "_git", "who": "_daily_commit", "pid": 25888, "ts": "2026-12-26 23:51:02.177", "waited_ms": 0}
