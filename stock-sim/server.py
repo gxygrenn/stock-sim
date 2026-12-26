@@ -35,6 +35,67 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE, "data.json")
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
 
+# 写接口鉴权：设置环境变量 STOCK_SIM_TOKEN 后，所有 POST 接口必须携带
+# Authorization: Bearer <token> 或 X-Auth-Token: <token>；不设置则保持开放（本地调试兼容）。
+AUTH_TOKEN = os.environ.get("STOCK_SIM_TOKEN", "").strip()
+
+# A 股法定休市日（周末之外的节假日，按沪深交易所公告维护，逐年扩充）。
+HOLIDAYS = {
+    "2026-01-01", "2026-01-02",
+    "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20", "2026-02-23",
+    "2026-04-06",
+    "2026-05-01", "2026-05-04", "2026-05-05",
+    "2026-06-19",
+    "2026-09-25",
+    "2026-10-01", "2026-10-02", "2026-10-05", "2026-10-06", "2026-10-07",
+}
+
+BOOL_KEYS = {"autoTrade", "useTech", "useLhb", "useAnn", "useVal", "useCouncil", "useRisk"}
+NUM_KEYS = {"scanMin", "buyPct", "sellPct", "maxPerRound", "maxPerDay", "minScore",
+            "maxPosPct", "cooldownMin", "maxHold", "reviewCooldownMin", "reviewTTLHours",
+            "sigScore", "buySigFloor", "minAgree", "maxTotalPos", "stopLossPct"}
+
+
+def is_trading_day(d=None):
+    d = d or datetime.now()
+    if d.weekday() >= 5:
+        return False
+    return d.strftime("%Y-%m-%d") not in HOLIDAYS
+
+
+def authorized(headers):
+    if not AUTH_TOKEN:
+        return True
+    if headers.get("Authorization") == "Bearer " + AUTH_TOKEN:
+        return True
+    return headers.get("X-Auth-Token") == AUTH_TOKEN
+
+
+def _clamp_config(cfg):
+    def clamp(key, lo, hi):
+        if key in cfg:
+            try:
+                cfg[key] = max(lo, min(hi, float(cfg[key])))
+            except Exception:
+                pass
+    clamp("buyPct", 0, 100)
+    clamp("sellPct", 0, 100)
+    clamp("maxPerRound", 0, 50)
+    clamp("maxPerDay", 0, 200)
+    clamp("maxPosPct", 0, 100)
+    clamp("maxTotalPos", 0, 100)
+    clamp("maxHold", 1, 100)
+    clamp("minAgree", 1, 10)
+    clamp("scanMin", 1, 1440)
+    clamp("reviewTTLHours", 1, 720)
+    clamp("cooldownMin", 0, 100000)
+    clamp("reviewCooldownMin", 0, 100000)
+    try:
+        cfg["stopLossPct"] = min(0.0, float(cfg.get("stopLossPct", -8)))
+    except Exception:
+        pass
+
+
 # ---------------------------------------------------------------- 词库
 GOOD = [
     "超预期", "预增", "预盈", "扭亏", "业绩增长", "净利润增长", "营收增长", "增长", "大涨", "涨停",
@@ -388,10 +449,19 @@ def log(msg):
 
 
 # ---------------------------------------------------------------- 网络
-def http_get(url, encoding="utf-8", timeout=15):
-    req = urllib.request.Request(url, headers=UA)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode(encoding, "ignore")
+def http_get(url, encoding="utf-8", timeout=15, retries=1):
+    """GET 拉取 + 简单退避重试，避免单个数据源瞬时抖动把整轮信号打空。"""
+    last = None
+    for attempt in range(retries + 1):
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.read().decode(encoding, "ignore")
+        except Exception as exc:
+            last = exc
+            if attempt < retries:
+                time.sleep(0.3 * (attempt + 1))
+    raise RuntimeError("HTTP GET 失败: %s" % last)
 
 
 def _f(p, i):
@@ -505,7 +575,8 @@ def fetch_kline(code, n=32):
     last = None
     for i in order:
         try:
-            d = json.loads(http_get(KLINE_HOSTS[i] % (code, n)))["data"][code]
+            # 三个主机本身已经互为兜底，这里不再叠加重试，避免失败股把整轮扫描拖慢
+            d = json.loads(http_get(KLINE_HOSTS[i] % (code, n), retries=0))["data"][code]
             rows = d.get("qfqday") or d.get("day") or []
             if not rows:
                 raise RuntimeError("K线为空")
@@ -836,25 +907,33 @@ def do_sell(s, name, code, price, qty, reason):
 def next_trading_day(ds):
     y, m, d = [int(x) for x in ds.split("-")]
     cur = datetime(y, m, d) + timedelta(days=1)
-    while cur.weekday() >= 5:
+    while not is_trading_day(cur):
         cur += timedelta(days=1)
     return cur.strftime("%Y-%m-%d")
 
 
 def settle(s, mkt_pct, date_str=None):
-    """结算：记录当日快照。当日盈亏 = 总资产变化（含手续费）。"""
+    """结算：记录当日快照。当日盈亏 = 总资产变化（含手续费）。
+
+    无显式日期时按「真实当天」落账，同一天只允许结算一次，
+    避免重复结算污染净值曲线，也避免把未交易日/未来日期写进 history。
+    """
+    ds = date_str or today_str()
+    if not date_str and s["history"] and s["history"][-1]["date"] >= ds:
+        return False
     prev = s["history"][-1]["total"] if s["history"] else s["initCapital"]
     total = total_asset(s)
     s["idx"] = s["idx"] * (1 + mkt_pct / 100.0)
     s["history"].append({
-        "date": date_str or s["nextDate"],
+        "date": ds,
         "mkt": round(mkt_pct, 4),
         "total": round(total, 2),
         "dayPnl": round(total - prev, 2),
         "ret": round((total / s["initCapital"] - 1) * 100, 4),
         "mret": round(s["idx"] - 100, 4),
     })
-    s["nextDate"] = next_trading_day(date_str or s["nextDate"])
+    s["nextDate"] = next_trading_day(ds)
+    return True
 
 
 # ---------------------------------------------------------------- 扫描
@@ -1198,10 +1277,18 @@ def in_trading_hours(now=None):
     盘中直接按最新价成交；盘后评审出的结论挂到下一个盘中时点再执行。
     """
     now = now or datetime.now()
-    if now.weekday() >= 5:
+    if not is_trading_day(now):
         return False
     hm = now.hour * 60 + now.minute
     return (570 <= hm <= 690) or (780 <= hm <= 900)
+
+
+def after_market_close(now=None):
+    """A 股收盘后（15:10 之后）且当日是交易日，才允许自动结算。"""
+    now = now or datetime.now()
+    if not is_trading_day(now):
+        return False
+    return now.hour > 15 or (now.hour == 15 and now.minute >= 10)
 
 
 def cached_price(s, code):
@@ -1719,6 +1806,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
+        if not authorized(self.headers):
+            self._send(401, json.dumps({"ok": False, "msg": "unauthorized"}),
+                       "application/json; charset=utf-8")
+            return
         req = self._body()
         s = load_state()
         with _lock:
@@ -1867,18 +1958,9 @@ class Handler(BaseHTTPRequestHandler):
                         refresh_prices(s)
                         q = s.get("quote") or {}
                         pct = q.get("pct", pct)
-                    prev = s["history"][-1]["total"] if s["history"] else s["initCapital"]
-                    total = total_asset(s)
-                    s["idx"] = s["idx"] * (1 + pct / 100.0)
-                    s["history"].append({
-                        "date": s["nextDate"], "mkt": round(pct, 4), "total": round(total, 2),
-                        "dayPnl": round(total - prev, 2),
-                        "ret": round((total / s["initCapital"] - 1) * 100, 4),
-                        "mret": round(s["idx"] - 100, 4),
-                    })
-                    s["nextDate"] = next_trading_day(s["nextDate"])
+                    settled = settle(s, pct)
                     save_state()
-                    self._json({"ok": True})
+                    self._json({"ok": True, "settled": settled})
                     return
 
                 if path == "/api/inject":
@@ -1986,7 +2068,17 @@ class Handler(BaseHTTPRequestHandler):
                 if path == "/api/config":
                     for k, v in (req.get("config") or {}).items():
                         if k in s["config"]:
-                            s["config"][k] = v
+                            if k in BOOL_KEYS:
+                                s["config"][k] = v if isinstance(v, bool) else \
+                                    str(v).lower() in ("1", "true", "yes", "on")
+                            elif k in NUM_KEYS:
+                                try:
+                                    s["config"][k] = float(v)
+                                except Exception:
+                                    continue
+                            else:
+                                s["config"][k] = v
+                    _clamp_config(s["config"])
                     save_state()
                     self._json({"ok": True, "config": s["config"]})
                     return
@@ -2016,31 +2108,33 @@ def worker():
     while True:
         time.sleep(30)
         try:
-            s = load_state()
-            cfg = s["config"]
-            need = cfg.get("scanMin", 30) * 60
-            last = s.get("lastScan", "")
-            due = True
-            if last:
-                try:
-                    delta = (datetime.now() - datetime.strptime(last, "%Y-%m-%d %H:%M:%S")).total_seconds()
-                    due = delta >= need
-                except Exception:
-                    due = True
-            if due:
-                if s["priceMode"] == "real":
-                    refresh_prices(s)
-                # autoTrade 关闭时 scan 只刷新资讯/信号并维护待评审队列，不会下单
-                scan(s)
-                # 收盘后（15:10 之后）自动结算当天，保证净值曲线连续
-                if s["priceMode"] == "real" and s["nextDate"] <= today_str():
-                    now = datetime.now()
-                    if now.hour > 15 or (now.hour == 15 and now.minute >= 10):
+            with _lock:
+                s = load_state()
+                cfg = s["config"]
+                need = cfg.get("scanMin", 30) * 60
+                last = s.get("lastScan", "")
+                due = True
+                if last:
+                    try:
+                        delta = (datetime.now() - datetime.strptime(last, "%Y-%m-%d %H:%M:%S")).total_seconds()
+                        due = delta >= need
+                    except Exception:
+                        due = True
+                if due:
+                    if s["priceMode"] == "real":
+                        refresh_prices(s)
+                    # autoTrade 关闭时 scan 只刷新资讯/信号并维护待评审队列，不会下单
+                    scan(s)
+                    # 收盘后（交易日 15:10 之后）自动结算当天，保证净值曲线连续；休市日不结算
+                    if s["priceMode"] == "real" and s["nextDate"] <= today_str() \
+                            and after_market_close():
+                        if s["nextDate"] < today_str():
+                            s["nextDate"] = today_str()  # 错过的交易日不补记，避免用当日涨跌伪造历史
                         q = s.get("quote") or {}
-                        settle(s, q.get("pct", 0.0))
-                        log("自动结算 %s（大盘 %+.2f%%）" % (s["history"][-1]["date"], q.get("pct", 0)))
-                s["lastScan"] = now_str()
-                save_state()
+                        if settle(s, q.get("pct", 0.0)):
+                            log("自动结算 %s（大盘 %+.2f%%）" % (s["history"][-1]["date"], q.get("pct", 0)))
+                    s["lastScan"] = now_str()
+                    save_state()
         except Exception as exc:
             try:
                 log("定时任务异常: %s" % exc)

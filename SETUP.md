@@ -152,7 +152,8 @@ git push origin main
 2. **自动化依赖客户端运行**：WorkBuddy 自动化（含每日推送）只在客户端运行时触发。
 3. **`.gitignore` 排除项**：`data.json`、`downloads/`、`.workbuddy/`、`.wbapp_*.genie` 不进版本库，新设备需按上述步骤重新生成。
 4. **两版参数差异**（稳健 vs 激进）：
-   - minScore：4 vs 2
+   - minScore：2 vs 2
+   - buySigFloor：-6 vs -2
    - buyPct：20% vs 35%
    - maxHold：8 vs 12
    - stopLossPct：-8% vs -15%
