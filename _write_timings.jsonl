@@ -3441,3 +3441,7 @@
 {"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 25888, "ts": "2026-12-26 23:51:00.905", "waited_ms": 1}
 {"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 25888, "ts": "2026-12-26 23:51:01.661", "waited_ms": 1, "held_ms": 757, "err": null}
 {"ev": "start", "file": "_git", "who": "_daily_commit", "pid": 25888, "ts": "2026-12-26 23:51:02.177", "waited_ms": 0}
+{"ev": "end", "file": "_git", "who": "_daily_commit", "pid": 25888, "ts": "2026-12-26 23:51:07.825", "waited_ms": 0, "held_ms": 5648, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 22712, "ts": "2026-12-27 23:58:13.562", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 22712, "ts": "2026-12-27 23:58:14.254", "waited_ms": 1, "held_ms": 693, "err": null}
+{"ev": "start", "file": "_git", "who": "_daily_commit", "pid": 22712, "ts": "2026-12-27 23:58:16.418", "waited_ms": 0}
