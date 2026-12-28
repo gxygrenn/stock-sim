@@ -3445,3 +3445,727 @@
 {"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 22712, "ts": "2026-12-27 23:58:13.562", "waited_ms": 1}
 {"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 22712, "ts": "2026-12-27 23:58:14.254", "waited_ms": 1, "held_ms": 693, "err": null}
 {"ev": "start", "file": "_git", "who": "_daily_commit", "pid": 22712, "ts": "2026-12-27 23:58:16.418", "waited_ms": 0}
+{"ev": "end", "file": "_git", "who": "_daily_commit", "pid": 22712, "ts": "2026-12-27 23:58:27.047", "waited_ms": 0, "held_ms": 10630, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 5912, "ts": "2026-12-28 09:20:28.994", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 5912, "ts": "2026-12-28 09:20:30.965", "waited_ms": 1, "held_ms": 1971, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 7660, "ts": "2026-12-28 10:05:15.598", "waited_ms": 0}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 7660, "ts": "2026-12-28 10:05:16.328", "waited_ms": 0, "held_ms": 730, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 11856, "ts": "2026-12-28 10:06:29.159", "waited_ms": 0}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 11856, "ts": "2026-12-28 10:06:29.353", "waited_ms": 0, "held_ms": 195, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 11856, "ts": "2026-12-28 10:06:29.609", "waited_ms": 1}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 11856, "ts": "2026-12-28 10:06:29.756", "waited_ms": 1, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:03.561", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:03.757", "waited_ms": 1, "held_ms": 196, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:04.355", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:04.523", "waited_ms": 2, "held_ms": 170, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:04.532", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:04.733", "waited_ms": 0, "held_ms": 201, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:04.858", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:05.000", "waited_ms": 0, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:05.623", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:05.772", "waited_ms": 1, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:05.774", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:05.944", "waited_ms": 0, "held_ms": 170, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:06.080", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:06.229", "waited_ms": 2, "held_ms": 151, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:06.851", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:07.000", "waited_ms": 1, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:07.002", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:07.167", "waited_ms": 0, "held_ms": 165, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:07.317", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:07.468", "waited_ms": 2, "held_ms": 153, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:08.000", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:08.145", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:08.146", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:08.347", "waited_ms": 0, "held_ms": 201, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:08.453", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:08.598", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:09.057", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:09.210", "waited_ms": 2, "held_ms": 156, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:09.212", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:09.395", "waited_ms": 0, "held_ms": 183, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:09.504", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:09.695", "waited_ms": 1, "held_ms": 192, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:10.312", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:10.457", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:10.459", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:10.622", "waited_ms": 0, "held_ms": 164, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:11.036", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:11.179", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:11.510", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:11.649", "waited_ms": 1, "held_ms": 140, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:11.651", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:11.824", "waited_ms": 1, "held_ms": 173, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:11.827", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:11.964", "waited_ms": 1, "held_ms": 138, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:12.472", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:12.610", "waited_ms": 0, "held_ms": 138, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:12.611", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:12.776", "waited_ms": 0, "held_ms": 165, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:12.909", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:13.049", "waited_ms": 1, "held_ms": 141, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:13.623", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:13.769", "waited_ms": 1, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:13.771", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:13.938", "waited_ms": 0, "held_ms": 168, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:14.053", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:14.197", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:14.669", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:14.812", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:14.814", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:14.977", "waited_ms": 1, "held_ms": 164, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:14.979", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:15.120", "waited_ms": 0, "held_ms": 141, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:15.589", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:15.734", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:15.736", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:15.905", "waited_ms": 0, "held_ms": 170, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:15.908", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:16.046", "waited_ms": 0, "held_ms": 139, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:16.575", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 4452, "ts": "2026-12-28 10:08:16.715", "waited_ms": 1, "held_ms": 141, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:16.717", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 4452, "ts": "2026-12-28 10:08:16.883", "waited_ms": 0, "held_ms": 167, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 4452, "ts": "2026-12-28 10:08:16.886", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 4452, "ts": "2026-12-28 10:08:17.026", "waited_ms": 1, "held_ms": 140, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 13576, "ts": "2026-12-28 10:08:21.657", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 13576, "ts": "2026-12-28 10:08:21.848", "waited_ms": 1, "held_ms": 192, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 11044, "ts": "2026-12-28 10:29:22.977", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 11044, "ts": "2026-12-28 10:29:23.615", "waited_ms": 1, "held_ms": 638, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12408, "ts": "2026-12-28 10:30:39.393", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12408, "ts": "2026-12-28 10:30:39.584", "waited_ms": 1, "held_ms": 191, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 12408, "ts": "2026-12-28 10:30:39.671", "waited_ms": 1}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 12408, "ts": "2026-12-28 10:30:39.817", "waited_ms": 1, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:32.966", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:33.163", "waited_ms": 1, "held_ms": 197, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:33.811", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:33.959", "waited_ms": 1, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:33.962", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:34.129", "waited_ms": 0, "held_ms": 167, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:34.256", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:34.403", "waited_ms": 1, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:35.003", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:35.158", "waited_ms": 2, "held_ms": 157, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:35.160", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:35.322", "waited_ms": 0, "held_ms": 163, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:35.482", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:35.627", "waited_ms": 2, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:36.186", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:36.345", "waited_ms": 2, "held_ms": 162, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:36.347", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:36.515", "waited_ms": 0, "held_ms": 169, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:36.652", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:36.802", "waited_ms": 1, "held_ms": 152, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:37.496", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:37.647", "waited_ms": 1, "held_ms": 152, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:37.649", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:37.815", "waited_ms": 1, "held_ms": 166, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:37.962", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:38.106", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:38.702", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:38.851", "waited_ms": 1, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:38.853", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:39.018", "waited_ms": 0, "held_ms": 165, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:39.170", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:39.313", "waited_ms": 2, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:39.943", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:40.091", "waited_ms": 1, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:40.092", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:40.259", "waited_ms": 0, "held_ms": 167, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:40.996", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:41.159", "waited_ms": 2, "held_ms": 166, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:41.819", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:41.970", "waited_ms": 2, "held_ms": 153, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:41.972", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:42.147", "waited_ms": 0, "held_ms": 176, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:42.149", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:42.294", "waited_ms": 0, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:42.806", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:42.955", "waited_ms": 1, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:42.956", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:43.122", "waited_ms": 1, "held_ms": 166, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:43.273", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:43.425", "waited_ms": 2, "held_ms": 154, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:43.897", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:44.042", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:44.044", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:44.207", "waited_ms": 0, "held_ms": 164, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:44.210", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:44.350", "waited_ms": 1, "held_ms": 141, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:44.904", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:45.064", "waited_ms": 2, "held_ms": 162, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:45.066", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:45.231", "waited_ms": 1, "held_ms": 165, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:45.233", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:45.372", "waited_ms": 0, "held_ms": 139, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:45.982", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:46.127", "waited_ms": 2, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:46.129", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:46.298", "waited_ms": 1, "held_ms": 170, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:46.435", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:46.580", "waited_ms": 0, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:47.248", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 15120, "ts": "2026-12-28 10:31:47.398", "waited_ms": 1, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:47.400", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 15120, "ts": "2026-12-28 10:31:47.567", "waited_ms": 1, "held_ms": 168, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 15120, "ts": "2026-12-28 10:31:47.570", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 15120, "ts": "2026-12-28 10:31:47.713", "waited_ms": 1, "held_ms": 143, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 14652, "ts": "2026-12-28 10:31:51.494", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 14652, "ts": "2026-12-28 10:31:51.682", "waited_ms": 1, "held_ms": 189, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 8084, "ts": "2026-12-28 11:06:07.258", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 8084, "ts": "2026-12-28 11:06:07.790", "waited_ms": 1, "held_ms": 533, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 5956, "ts": "2026-12-28 11:07:20.764", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 5956, "ts": "2026-12-28 11:07:20.965", "waited_ms": 1, "held_ms": 201, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 5956, "ts": "2026-12-28 11:07:21.052", "waited_ms": 0}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 5956, "ts": "2026-12-28 11:07:21.198", "waited_ms": 0, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:49.592", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:49.784", "waited_ms": 1, "held_ms": 193, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:50.291", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:50.450", "waited_ms": 2, "held_ms": 161, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1680, "ts": "2026-12-28 11:07:50.453", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1680, "ts": "2026-12-28 11:07:50.618", "waited_ms": 0, "held_ms": 165, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:50.762", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:50.915", "waited_ms": 1, "held_ms": 153, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:51.440", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:51.584", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1680, "ts": "2026-12-28 11:07:51.586", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1680, "ts": "2026-12-28 11:07:51.749", "waited_ms": 0, "held_ms": 163, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:51.879", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:52.024", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:52.584", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1680, "ts": "2026-12-28 11:07:52.733", "waited_ms": 1, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1680, "ts": "2026-12-28 11:07:52.734", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1680, "ts": "2026-12-28 11:07:52.902", "waited_ms": 0, "held_ms": 169, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 1680, "ts": "2026-12-28 11:07:52.905", "waited_ms": 0}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 1680, "ts": "2026-12-28 11:07:53.047", "waited_ms": 0, "held_ms": 142, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 7808, "ts": "2026-12-28 11:07:56.400", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 7808, "ts": "2026-12-28 11:07:56.595", "waited_ms": 1, "held_ms": 195, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 5768, "ts": "2026-12-28 11:20:30.692", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 5768, "ts": "2026-12-28 11:20:31.136", "waited_ms": 1, "held_ms": 445, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12020, "ts": "2026-12-28 11:21:49.081", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12020, "ts": "2026-12-28 11:21:49.277", "waited_ms": 1, "held_ms": 196, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 12020, "ts": "2026-12-28 11:21:49.364", "waited_ms": 1}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 12020, "ts": "2026-12-28 11:21:49.515", "waited_ms": 1, "held_ms": 152, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:54.994", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:55.192", "waited_ms": 1, "held_ms": 198, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:55.793", "waited_ms": 6}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:55.940", "waited_ms": 6, "held_ms": 153, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:22:55.944", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:22:56.107", "waited_ms": 0, "held_ms": 164, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:56.257", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:56.398", "waited_ms": 1, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:57.013", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:57.163", "waited_ms": 1, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:22:57.165", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:22:57.329", "waited_ms": 1, "held_ms": 164, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:57.572", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:57.719", "waited_ms": 1, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:58.302", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:58.458", "waited_ms": 1, "held_ms": 157, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:22:58.460", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:22:58.627", "waited_ms": 1, "held_ms": 168, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:58.761", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:58.904", "waited_ms": 1, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:59.514", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:22:59.671", "waited_ms": 1, "held_ms": 158, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:22:59.672", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:22:59.841", "waited_ms": 0, "held_ms": 169, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:00.006", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:00.150", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:00.566", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:00.719", "waited_ms": 2, "held_ms": 156, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:00.721", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:00.886", "waited_ms": 1, "held_ms": 165, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:01.024", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:01.172", "waited_ms": 2, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:01.841", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:01.990", "waited_ms": 1, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:01.992", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:02.157", "waited_ms": 1, "held_ms": 166, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:02.668", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:02.821", "waited_ms": 1, "held_ms": 153, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:03.385", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:03.532", "waited_ms": 1, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:03.534", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:03.708", "waited_ms": 0, "held_ms": 175, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:03.861", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:04.003", "waited_ms": 1, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:04.601", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:04.749", "waited_ms": 1, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:04.750", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:04.928", "waited_ms": 0, "held_ms": 178, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:05.078", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:05.220", "waited_ms": 1, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:05.713", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:05.860", "waited_ms": 2, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:05.861", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:06.026", "waited_ms": 0, "held_ms": 166, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:06.160", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:06.304", "waited_ms": 2, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:06.887", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:07.036", "waited_ms": 1, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:07.038", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:07.204", "waited_ms": 0, "held_ms": 167, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:07.207", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:07.348", "waited_ms": 1, "held_ms": 142, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:08.081", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1172, "ts": "2026-12-28 11:23:08.227", "waited_ms": 1, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:08.228", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1172, "ts": "2026-12-28 11:23:08.393", "waited_ms": 0, "held_ms": 165, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 1172, "ts": "2026-12-28 11:23:08.396", "waited_ms": 0}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 1172, "ts": "2026-12-28 11:23:08.537", "waited_ms": 0, "held_ms": 142, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 7308, "ts": "2026-12-28 11:23:10.191", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 7308, "ts": "2026-12-28 11:23:10.383", "waited_ms": 1, "held_ms": 193, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 14704, "ts": "2026-12-28 13:20:40.654", "waited_ms": 0}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 14704, "ts": "2026-12-28 13:20:41.878", "waited_ms": 0, "held_ms": 1225, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 11088, "ts": "2026-12-28 13:21:57.646", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 11088, "ts": "2026-12-28 13:21:57.844", "waited_ms": 1, "held_ms": 198, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 11088, "ts": "2026-12-28 13:21:57.954", "waited_ms": 0}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 11088, "ts": "2026-12-28 13:21:58.101", "waited_ms": 0, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:22:59.878", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:00.075", "waited_ms": 0, "held_ms": 198, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:00.655", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:00.806", "waited_ms": 2, "held_ms": 152, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:00.812", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:00.979", "waited_ms": 0, "held_ms": 167, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:01.310", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:01.455", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:01.993", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:02.141", "waited_ms": 2, "held_ms": 151, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:02.143", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:02.306", "waited_ms": 1, "held_ms": 163, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:02.537", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:02.688", "waited_ms": 1, "held_ms": 152, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:03.237", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:03.384", "waited_ms": 1, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:03.385", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:03.551", "waited_ms": 0, "held_ms": 167, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:03.764", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:03.958", "waited_ms": 1, "held_ms": 196, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:04.377", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:04.523", "waited_ms": 1, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:04.525", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:04.691", "waited_ms": 0, "held_ms": 167, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:04.992", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:05.138", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:05.751", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:05.900", "waited_ms": 1, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:05.902", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:06.070", "waited_ms": 0, "held_ms": 169, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:06.201", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:06.345", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:06.878", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:07.021", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:07.023", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:07.189", "waited_ms": 1, "held_ms": 166, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:07.954", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:08.105", "waited_ms": 2, "held_ms": 154, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:08.531", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:08.676", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:08.678", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:08.854", "waited_ms": 1, "held_ms": 176, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:08.989", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:09.141", "waited_ms": 2, "held_ms": 154, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:09.622", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:09.762", "waited_ms": 1, "held_ms": 141, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:09.764", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:09.933", "waited_ms": 0, "held_ms": 169, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:10.073", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:10.227", "waited_ms": 2, "held_ms": 156, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:10.724", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:10.871", "waited_ms": 2, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:10.873", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:11.040", "waited_ms": 0, "held_ms": 168, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:11.178", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:11.331", "waited_ms": 2, "held_ms": 155, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:11.837", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:11.983", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:11.984", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:12.150", "waited_ms": 0, "held_ms": 166, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:12.153", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:12.291", "waited_ms": 0, "held_ms": 139, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:12.933", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:13.073", "waited_ms": 1, "held_ms": 141, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:13.075", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:13.238", "waited_ms": 0, "held_ms": 163, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:13.391", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:13.531", "waited_ms": 1, "held_ms": 141, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:14.076", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 8140, "ts": "2026-12-28 13:23:14.223", "waited_ms": 0, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:14.225", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 8140, "ts": "2026-12-28 13:23:14.391", "waited_ms": 1, "held_ms": 167, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 8140, "ts": "2026-12-28 13:23:14.394", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 8140, "ts": "2026-12-28 13:23:14.535", "waited_ms": 1, "held_ms": 142, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 2412, "ts": "2026-12-28 13:23:16.745", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 2412, "ts": "2026-12-28 13:23:16.932", "waited_ms": 1, "held_ms": 188, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 4412, "ts": "2026-12-28 13:50:44.727", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 4412, "ts": "2026-12-28 13:50:45.375", "waited_ms": 1, "held_ms": 648, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 2216, "ts": "2026-12-28 13:51:45.161", "waited_ms": 2}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 2216, "ts": "2026-12-28 13:51:45.362", "waited_ms": 2, "held_ms": 203, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 2216, "ts": "2026-12-28 13:51:45.450", "waited_ms": 1}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 2216, "ts": "2026-12-28 13:51:45.597", "waited_ms": 1, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:50.696", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:50.896", "waited_ms": 1, "held_ms": 201, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:51.588", "waited_ms": 8}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:51.740", "waited_ms": 8, "held_ms": 160, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:51.743", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:51.905", "waited_ms": 0, "held_ms": 163, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:52.044", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:52.185", "waited_ms": 1, "held_ms": 141, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:52.672", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:52.820", "waited_ms": 1, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:52.822", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:53.012", "waited_ms": 0, "held_ms": 190, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:53.143", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:53.318", "waited_ms": 1, "held_ms": 176, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:53.774", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:53.921", "waited_ms": 0, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:53.923", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:54.091", "waited_ms": 0, "held_ms": 169, "err": null}
+{"ev": "start", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:55.034", "waited_ms": 1}
+{"ev": "end", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:55.197", "waited_ms": 1, "held_ms": 164, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:55.199", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:55.344", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:55.932", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:56.083", "waited_ms": 1, "held_ms": 152, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:56.085", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:56.259", "waited_ms": 0, "held_ms": 175, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:56.392", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:56.535", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:56.957", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:57.100", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:57.102", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:57.271", "waited_ms": 0, "held_ms": 170, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:57.500", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:57.649", "waited_ms": 1, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:58.166", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:58.316", "waited_ms": 1, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:58.318", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:58.487", "waited_ms": 0, "held_ms": 170, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:58.635", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:58.776", "waited_ms": 1, "held_ms": 142, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:59.284", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:59.430", "waited_ms": 2, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:59.431", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:55:59.597", "waited_ms": 0, "held_ms": 166, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:59.752", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:55:59.893", "waited_ms": 2, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:56:00.310", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:56:00.456", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:56:00.457", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:56:00.623", "waited_ms": 0, "held_ms": 166, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:56:00.626", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:56:00.763", "waited_ms": 0, "held_ms": 137, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:56:01.224", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 2016, "ts": "2026-12-28 13:56:01.369", "waited_ms": 1, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:56:01.371", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 2016, "ts": "2026-12-28 13:56:01.532", "waited_ms": 1, "held_ms": 161, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 2016, "ts": "2026-12-28 13:56:01.535", "waited_ms": 0}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 2016, "ts": "2026-12-28 13:56:01.676", "waited_ms": 0, "held_ms": 141, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 4744, "ts": "2026-12-28 13:56:05.697", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 4744, "ts": "2026-12-28 13:56:05.883", "waited_ms": 1, "held_ms": 187, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 6284, "ts": "2026-12-28 14:34:27.415", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 6284, "ts": "2026-12-28 14:34:28.015", "waited_ms": 1, "held_ms": 600, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 1700, "ts": "2026-12-28 14:35:51.647", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 1700, "ts": "2026-12-28 14:35:51.845", "waited_ms": 1, "held_ms": 199, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 1700, "ts": "2026-12-28 14:35:51.932", "waited_ms": 1}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 1700, "ts": "2026-12-28 14:35:52.075", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:06.018", "waited_ms": 0}
+{"ev": "end", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:06.209", "waited_ms": 0, "held_ms": 191, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:06.216", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:06.395", "waited_ms": 0, "held_ms": 180, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:07.074", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:07.218", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:07.220", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:07.389", "waited_ms": 1, "held_ms": 170, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:07.614", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:07.760", "waited_ms": 1, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:08.387", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:08.540", "waited_ms": 1, "held_ms": 154, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:08.542", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:08.708", "waited_ms": 0, "held_ms": 167, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:09.017", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:09.160", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:09.967", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:10.110", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:10.111", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:10.296", "waited_ms": 0, "held_ms": 185, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:10.586", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:10.730", "waited_ms": 2, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:11.239", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:11.392", "waited_ms": 2, "held_ms": 155, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:11.394", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:11.564", "waited_ms": 0, "held_ms": 170, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:11.811", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:11.954", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:12.641", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:12.785", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:12.787", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:12.957", "waited_ms": 0, "held_ms": 171, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:13.248", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:13.390", "waited_ms": 1, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:13.986", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:14.129", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:14.130", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:14.293", "waited_ms": 0, "held_ms": 163, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:14.918", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:15.063", "waited_ms": 1, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:15.607", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:15.752", "waited_ms": 2, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:15.754", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:15.923", "waited_ms": 0, "held_ms": 170, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:16.058", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:16.202", "waited_ms": 0, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:16.712", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:16.855", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:16.857", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:17.019", "waited_ms": 1, "held_ms": 162, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:17.150", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:17.292", "waited_ms": 1, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:17.835", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:17.977", "waited_ms": 1, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:17.978", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:18.144", "waited_ms": 0, "held_ms": 166, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:18.288", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:18.433", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:18.982", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:19.131", "waited_ms": 2, "held_ms": 152, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:19.133", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:19.297", "waited_ms": 0, "held_ms": 165, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:19.300", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:19.438", "waited_ms": 0, "held_ms": 138, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:20.036", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:20.180", "waited_ms": 2, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:20.182", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:20.349", "waited_ms": 1, "held_ms": 167, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:20.482", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:20.634", "waited_ms": 2, "held_ms": 154, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:21.155", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 1976, "ts": "2026-12-28 14:38:21.309", "waited_ms": 2, "held_ms": 156, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:21.311", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 1976, "ts": "2026-12-28 14:38:21.476", "waited_ms": 1, "held_ms": 166, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 1976, "ts": "2026-12-28 14:38:21.479", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 1976, "ts": "2026-12-28 14:38:21.621", "waited_ms": 1, "held_ms": 143, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 14744, "ts": "2026-12-28 14:38:26.546", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 14744, "ts": "2026-12-28 14:38:26.741", "waited_ms": 1, "held_ms": 196, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 1632, "ts": "2026-12-28 17:15:35.260", "waited_ms": 0}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 1632, "ts": "2026-12-28 17:15:36.736", "waited_ms": 0, "held_ms": 1477, "err": null}
+{"ev": "start", "file": "snap/2026-12-28/raw_us.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:42.893", "waited_ms": 1}
+{"ev": "end", "file": "snap/2026-12-28/raw_us.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:43.235", "waited_ms": 1, "held_ms": 342, "err": null}
+{"ev": "start", "file": "snap/2026-12-28/facts_us.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:43.236", "waited_ms": 0}
+{"ev": "end", "file": "snap/2026-12-28/facts_us.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:43.422", "waited_ms": 0, "held_ms": 186, "err": null}
+{"ev": "start", "file": "snap/2026-12-28/state_us.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:43.424", "waited_ms": 0}
+{"ev": "end", "file": "snap/2026-12-28/state_us.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:43.661", "waited_ms": 0, "held_ms": 237, "err": null}
+{"ev": "start", "file": "snap/2026-12-28/raw_cn_conservative.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:44.814", "waited_ms": 1}
+{"ev": "end", "file": "snap/2026-12-28/raw_cn_conservative.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:45.122", "waited_ms": 1, "held_ms": 308, "err": null}
+{"ev": "start", "file": "snap/2026-12-28/facts_cn_conservative.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:45.123", "waited_ms": 0}
+{"ev": "end", "file": "snap/2026-12-28/facts_cn_conservative.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:45.313", "waited_ms": 0, "held_ms": 190, "err": null}
+{"ev": "start", "file": "snap/2026-12-28/state_cn_conservative.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:45.314", "waited_ms": 1}
+{"ev": "end", "file": "snap/2026-12-28/state_cn_conservative.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:45.541", "waited_ms": 1, "held_ms": 227, "err": null}
+{"ev": "start", "file": "snap/2026-12-28/raw_cn_aggressive.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:46.867", "waited_ms": 1}
+{"ev": "end", "file": "snap/2026-12-28/raw_cn_aggressive.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:47.156", "waited_ms": 1, "held_ms": 289, "err": null}
+{"ev": "start", "file": "snap/2026-12-28/facts_cn_aggressive.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:47.158", "waited_ms": 1}
+{"ev": "end", "file": "snap/2026-12-28/facts_cn_aggressive.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:47.344", "waited_ms": 1, "held_ms": 187, "err": null}
+{"ev": "start", "file": "snap/2026-12-28/state_cn_aggressive.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:47.346", "waited_ms": 0}
+{"ev": "end", "file": "snap/2026-12-28/state_cn_aggressive.json", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:47.585", "waited_ms": 0, "held_ms": 239, "err": null}
+{"ev": "start", "file": "logs/2026-12-28-复盘事实包.md", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:47.614", "waited_ms": 0}
+{"ev": "end", "file": "logs/2026-12-28-复盘事实包.md", "who": "_review_pack", "pid": 7776, "ts": "2026-12-28 17:15:47.756", "waited_ms": 0, "held_ms": 143, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 12308, "ts": "2026-12-28 17:50:29.338", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 12308, "ts": "2026-12-28 17:50:30.023", "waited_ms": 1, "held_ms": 686, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 3968, "ts": "2026-12-28 17:51:42.289", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 3968, "ts": "2026-12-28 17:51:42.500", "waited_ms": 1, "held_ms": 212, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 3968, "ts": "2026-12-28 17:51:42.627", "waited_ms": 1}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 3968, "ts": "2026-12-28 17:51:42.772", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:34.234", "waited_ms": 1}
+{"ev": "end", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:34.435", "waited_ms": 1, "held_ms": 202, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:34.443", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:34.592", "waited_ms": 1, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:34.903", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:35.054", "waited_ms": 2, "held_ms": 153, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:35.056", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:35.259", "waited_ms": 1, "held_ms": 204, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:35.596", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:35.742", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:35.958", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:36.104", "waited_ms": 1, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:36.106", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:36.281", "waited_ms": 0, "held_ms": 175, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:36.945", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:37.088", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:37.473", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:37.623", "waited_ms": 1, "held_ms": 151, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:37.625", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:37.788", "waited_ms": 0, "held_ms": 164, "err": null}
+{"ev": "start", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:39.145", "waited_ms": 0}
+{"ev": "end", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:39.295", "waited_ms": 0, "held_ms": 151, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:39.297", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:39.439", "waited_ms": 0, "held_ms": 142, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:39.734", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:39.878", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:39.880", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:40.046", "waited_ms": 1, "held_ms": 166, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:40.742", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:40.901", "waited_ms": 0, "held_ms": 160, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:41.159", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:41.300", "waited_ms": 1, "held_ms": 141, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:41.302", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:41.477", "waited_ms": 1, "held_ms": 176, "err": null}
+{"ev": "start", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:42.888", "waited_ms": 1}
+{"ev": "end", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:43.036", "waited_ms": 1, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:43.038", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:43.175", "waited_ms": 0, "held_ms": 138, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:43.423", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 6804, "ts": "2026-12-28 17:54:43.568", "waited_ms": 2, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:43.570", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 6804, "ts": "2026-12-28 17:54:43.735", "waited_ms": 1, "held_ms": 166, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 6804, "ts": "2026-12-28 17:54:43.738", "waited_ms": 0}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 6804, "ts": "2026-12-28 17:54:43.877", "waited_ms": 0, "held_ms": 140, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12312, "ts": "2026-12-28 17:55:13.550", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12312, "ts": "2026-12-28 17:55:13.740", "waited_ms": 1, "held_ms": 190, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 12312, "ts": "2026-12-28 17:55:13.846", "waited_ms": 1}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 12312, "ts": "2026-12-28 17:55:13.992", "waited_ms": 1, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 12248, "ts": "2026-12-28 17:55:23.210", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 12248, "ts": "2026-12-28 17:55:23.402", "waited_ms": 1, "held_ms": 193, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 12248, "ts": "2026-12-28 17:55:24.059", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 12248, "ts": "2026-12-28 17:55:24.208", "waited_ms": 2, "held_ms": 151, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 12248, "ts": "2026-12-28 17:55:24.211", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 12248, "ts": "2026-12-28 17:55:24.375", "waited_ms": 1, "held_ms": 165, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12248, "ts": "2026-12-28 17:55:24.378", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12248, "ts": "2026-12-28 17:55:24.523", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 13576, "ts": "2026-12-28 17:55:27.949", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 13576, "ts": "2026-12-28 17:55:28.154", "waited_ms": 1, "held_ms": 205, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 6500, "ts": "2026-12-28 18:50:42.169", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 6500, "ts": "2026-12-28 18:50:42.710", "waited_ms": 1, "held_ms": 542, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 6764, "ts": "2026-12-28 18:52:04.683", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 6764, "ts": "2026-12-28 18:52:04.879", "waited_ms": 1, "held_ms": 197, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 6764, "ts": "2026-12-28 18:52:04.997", "waited_ms": 1}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 6764, "ts": "2026-12-28 18:52:05.142", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 10564, "ts": "2026-12-28 19:50:48.206", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 10564, "ts": "2026-12-28 19:50:48.756", "waited_ms": 1, "held_ms": 551, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12132, "ts": "2026-12-28 19:52:17.839", "waited_ms": 0}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12132, "ts": "2026-12-28 19:52:18.034", "waited_ms": 0, "held_ms": 196, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 12132, "ts": "2026-12-28 19:52:18.154", "waited_ms": 0}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 12132, "ts": "2026-12-28 19:52:18.298", "waited_ms": 0, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14464, "ts": "2026-12-28 19:52:38.277", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14464, "ts": "2026-12-28 19:52:38.467", "waited_ms": 1, "held_ms": 190, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14464, "ts": "2026-12-28 19:52:39.148", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14464, "ts": "2026-12-28 19:52:39.296", "waited_ms": 2, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14464, "ts": "2026-12-28 19:52:39.299", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14464, "ts": "2026-12-28 19:52:39.483", "waited_ms": 0, "held_ms": 185, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 14464, "ts": "2026-12-28 19:52:39.486", "waited_ms": 0}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 14464, "ts": "2026-12-28 19:52:39.627", "waited_ms": 0, "held_ms": 142, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 2904, "ts": "2026-12-28 19:52:40.601", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 2904, "ts": "2026-12-28 19:52:40.796", "waited_ms": 1, "held_ms": 195, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 9548, "ts": "2026-12-28 20:50:57.009", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 9548, "ts": "2026-12-28 20:50:57.516", "waited_ms": 1, "held_ms": 507, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 2216, "ts": "2026-12-28 20:51:47.483", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 2216, "ts": "2026-12-28 20:51:47.686", "waited_ms": 1, "held_ms": 204, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 2216, "ts": "2026-12-28 20:51:47.795", "waited_ms": 0}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 2216, "ts": "2026-12-28 20:51:47.938", "waited_ms": 0, "held_ms": 144, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 13148, "ts": "2026-12-28 21:50:45.433", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 13148, "ts": "2026-12-28 21:50:46.013", "waited_ms": 1, "held_ms": 581, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 10896, "ts": "2026-12-28 21:51:33.731", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 10896, "ts": "2026-12-28 21:51:33.930", "waited_ms": 1, "held_ms": 199, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 10896, "ts": "2026-12-28 21:51:34.026", "waited_ms": 0}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 10896, "ts": "2026-12-28 21:51:34.168", "waited_ms": 0, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 3752, "ts": "2026-12-28 21:51:58.830", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 3752, "ts": "2026-12-28 21:51:59.021", "waited_ms": 1, "held_ms": 192, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 3752, "ts": "2026-12-28 21:51:59.616", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 3752, "ts": "2026-12-28 21:51:59.760", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 3752, "ts": "2026-12-28 21:51:59.764", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 3752, "ts": "2026-12-28 21:51:59.936", "waited_ms": 0, "held_ms": 173, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 3752, "ts": "2026-12-28 21:51:59.939", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 3752, "ts": "2026-12-28 21:52:00.080", "waited_ms": 1, "held_ms": 141, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 4796, "ts": "2026-12-28 21:52:02.823", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 4796, "ts": "2026-12-28 21:52:03.010", "waited_ms": 1, "held_ms": 188, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 3752, "ts": "2026-12-28 22:20:51.923", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 3752, "ts": "2026-12-28 22:20:52.577", "waited_ms": 1, "held_ms": 654, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 8000, "ts": "2026-12-28 22:21:42.637", "waited_ms": 0}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 8000, "ts": "2026-12-28 22:21:42.830", "waited_ms": 0, "held_ms": 193, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 8000, "ts": "2026-12-28 22:21:42.924", "waited_ms": 0}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 8000, "ts": "2026-12-28 22:21:43.069", "waited_ms": 0, "held_ms": 145, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 11308, "ts": "2026-12-28 22:50:49.879", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 11308, "ts": "2026-12-28 22:50:50.432", "waited_ms": 1, "held_ms": 554, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 10308, "ts": "2026-12-28 22:51:51.027", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 10308, "ts": "2026-12-28 22:51:51.224", "waited_ms": 1, "held_ms": 198, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 10308, "ts": "2026-12-28 22:51:51.315", "waited_ms": 1}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 10308, "ts": "2026-12-28 22:51:51.458", "waited_ms": 1, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:35.974", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:36.165", "waited_ms": 1, "held_ms": 192, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:36.848", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:36.993", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:36.998", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:37.193", "waited_ms": 1, "held_ms": 196, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:37.916", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:38.061", "waited_ms": 1, "held_ms": 146, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:38.786", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:38.931", "waited_ms": 2, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:38.933", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:39.104", "waited_ms": 1, "held_ms": 172, "err": null}
+{"ev": "start", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:39.973", "waited_ms": 1}
+{"ev": "end", "file": "snap/forward_validation.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:40.118", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:40.120", "waited_ms": 0}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:40.262", "waited_ms": 0, "held_ms": 143, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:41.222", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:41.367", "waited_ms": 2, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:41.368", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:41.530", "waited_ms": 0, "held_ms": 162, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:41.862", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:42.006", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:42.693", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:42.841", "waited_ms": 2, "held_ms": 150, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:42.843", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:43.010", "waited_ms": 1, "held_ms": 168, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:43.754", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:43.901", "waited_ms": 1, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:44.578", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:44.725", "waited_ms": 1, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:44.727", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:44.895", "waited_ms": 1, "held_ms": 169, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:45.252", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:45.396", "waited_ms": 1, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:46.122", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 14612, "ts": "2026-12-28 22:53:46.262", "waited_ms": 1, "held_ms": 141, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:46.264", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 14612, "ts": "2026-12-28 22:53:46.427", "waited_ms": 0, "held_ms": 163, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 14612, "ts": "2026-12-28 22:53:46.429", "waited_ms": 0}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 14612, "ts": "2026-12-28 22:53:46.569", "waited_ms": 0, "held_ms": 140, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 7528, "ts": "2026-12-28 22:53:50.213", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 7528, "ts": "2026-12-28 22:53:50.416", "waited_ms": 1, "held_ms": 204, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 11164, "ts": "2026-12-28 23:20:44.808", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 11164, "ts": "2026-12-28 23:20:45.276", "waited_ms": 1, "held_ms": 468, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12184, "ts": "2026-12-28 23:21:46.372", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 12184, "ts": "2026-12-28 23:21:46.569", "waited_ms": 1, "held_ms": 197, "err": null}
+{"ev": "start", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 12184, "ts": "2026-12-28 23:21:46.662", "waited_ms": 0}
+{"ev": "end", "file": "snap/manifest/latest.json", "who": "_manifest", "pid": 12184, "ts": "2026-12-28 23:21:46.806", "waited_ms": 0, "held_ms": 144, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:43.286", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:43.491", "waited_ms": 1, "held_ms": 206, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:44.136", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:44.281", "waited_ms": 2, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 9864, "ts": "2026-12-28 23:22:44.284", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 9864, "ts": "2026-12-28 23:22:44.452", "waited_ms": 0, "held_ms": 168, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:45.193", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:45.346", "waited_ms": 1, "held_ms": 154, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:45.935", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:46.082", "waited_ms": 2, "held_ms": 148, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 9864, "ts": "2026-12-28 23:22:46.084", "waited_ms": 1}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 9864, "ts": "2026-12-28 23:22:46.252", "waited_ms": 1, "held_ms": 168, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:46.593", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:46.737", "waited_ms": 1, "held_ms": 145, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:47.468", "waited_ms": 2}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:47.615", "waited_ms": 2, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 9864, "ts": "2026-12-28 23:22:47.616", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 9864, "ts": "2026-12-28 23:22:47.781", "waited_ms": 0, "held_ms": 165, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:48.139", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:48.285", "waited_ms": 1, "held_ms": 147, "err": null}
+{"ev": "start", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:48.876", "waited_ms": 1}
+{"ev": "end", "file": "_review_pending.json", "who": "_intraday.pending", "pid": 9864, "ts": "2026-12-28 23:22:49.024", "waited_ms": 1, "held_ms": 149, "err": null}
+{"ev": "start", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 9864, "ts": "2026-12-28 23:22:49.025", "waited_ms": 0}
+{"ev": "end", "file": "_review_submitted.jsonl", "who": "audit_chain", "pid": 9864, "ts": "2026-12-28 23:22:49.189", "waited_ms": 0, "held_ms": 165, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 9864, "ts": "2026-12-28 23:22:49.192", "waited_ms": 0}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 9864, "ts": "2026-12-28 23:22:49.334", "waited_ms": 0, "held_ms": 142, "err": null}
+{"ev": "start", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 11328, "ts": "2026-12-28 23:22:53.738", "waited_ms": 1}
+{"ev": "end", "file": "snap/heartbeat.json", "who": "_intraday.hb", "pid": 11328, "ts": "2026-12-28 23:22:53.930", "waited_ms": 1, "held_ms": 193, "err": null}
+{"ev": "start", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 10264, "ts": "2026-12-28 23:35:53.806", "waited_ms": 1}
+{"ev": "end", "file": "multi-market/snapshot/data-multi.snapshot.json", "who": "_daily_commit", "pid": 10264, "ts": "2026-12-28 23:35:54.291", "waited_ms": 1, "held_ms": 486, "err": null}
+{"ev": "start", "file": "_git", "who": "_daily_commit", "pid": 10264, "ts": "2026-12-28 23:35:54.478", "waited_ms": 0}

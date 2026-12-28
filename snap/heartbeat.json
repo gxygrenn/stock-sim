@@ -1,6 +1,6 @@
 {
  "cycle": {
-  "ts": "2026-12-25 17:48:50",
+  "ts": "2026-12-28 23:21:46",
   "ok": true,
   "accounts": [
    "us"
@@ -8,22 +8,20 @@
   "dry": false
  },
  "review": {
-  "ts": "2026-12-25 15:13:00",
-  "ok": 12,
+  "ts": "2026-12-28 23:22:49",
+  "ok": 4,
   "accounts": [
-   "cn_aggressive",
-   "cn_conservative"
+   "us"
   ],
-  "total": 12,
+  "total": 4,
   "bad": 0,
   "r39Protected": 0
  },
  "flush": {
-  "ts": "2026-12-25 15:13:35",
+  "ts": "2026-12-28 23:22:53",
   "ok": true,
   "accounts": [
-   "cn_conservative",
-   "cn_aggressive"
+   "us"
   ]
  }
 }
