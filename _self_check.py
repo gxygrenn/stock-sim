@@ -250,7 +250,19 @@ def build_truth(acct, facts, state, today):
     trades = facts.get("trades") or []
     pend = [p for p in (facts.get("pendingReview") or []) if p.get("state") == "approved"]
 
+    # E22（2027-01-01 修）：法定节假日服务端预写「当日休市占位行」（total 与上一真实结算行逐分相等、dayPnl≈0），
+    # 且持仓 preClose 未滚动仍停在前一交易日 → float_pnl=Σshares*(price-preClose) 实为上一结算日已入账的 dayPnl，
+    # 并非「净值行被覆盖」。仅当三个条件同时满足才判占位行，避免掩盖真实净值覆盖 bug。
+    _ph = bool(
+        last_row and last_row.get("date") == today and prev
+        and abs(total - prev[-1].get("total", 0)) < 0.01
+        and today_pnl is not None and abs(today_pnl) < 1e-9
+        and abs(float_pnl) > 1.0
+        and abs((prev[-1].get("dayPnl") or 0) - float_pnl) <= max(2.0, abs(float_pnl) * 0.01)
+    )
+
     return {
+        "holiday_placeholder": _ph,
         "acct": acct, "total": total, "cash": cash, "cash_pct": cash / total * 100 if total else None,
         "holds": holds, "n_holds": len(holds),
         "n_pct_up": sum(1 for h in holds if (h.get("pct") or 0) > 0),
@@ -442,7 +454,9 @@ def check(tr, review, today, res):
             add(res, "C13", "WARN", "history 末行 %s 早于应有已结算行 %s（服务端尚未结算），正文已按复算/约值表述，可接受" % (tr["hist_last"], _exp_lbl))
         else:
             add(res, "C13", "FAIL", "history 末行为 %s（应有 %s），且正文未说明为复算值" % (tr["hist_last"], _exp_lbl))
-    if tr["today_pnl_raw"] is not None and abs(tr["today_pnl_raw"]) < 1e-9 and abs(tr["float_pnl"]) > tr["total"] * 0.001:
+    if tr.get("holiday_placeholder"):
+        add(res, "C13", "INFO", "休市占位行且 preClose 未滚动：price-preClose 浮动 %.0f 元等于上一结算行 dayPnl（已入账，非净值覆盖）" % tr["float_pnl"])
+    elif tr["today_pnl_raw"] is not None and abs(tr["today_pnl_raw"]) < 1e-9 and abs(tr["float_pnl"]) > tr["total"] * 0.001:
         add(res, "C13", "FAIL", "服务端 todayPnl=0 但持仓当日浮动 %.0f 元，净值行疑似被覆盖（参见审计日志 §11）" % tr["float_pnl"])
 
     # C09 信号/评审计数
@@ -532,12 +546,23 @@ def integrity(date):
         if not last or last["date"] not in _ok_lbls:
             issues.append(("FAIL", "history 末行 %s，缺应有已结算行 %s" % (
                 (last["date"] if last else "无"), "/".join(sorted(_ok_lbls)))))
+        # E22：休市占位行识别（total 与前一行相等、dayPnl≈0、todayPnl=0，而 price-preClose 等于前一行 dayPnl）
+        _ph_int = bool(
+            last and prev and last["date"] == date
+            and abs(total - prev[-1].get("total", 0)) < 0.01
+            and a.get("todayPnl") is not None and abs(a["todayPnl"]) < 1e-9
+            and abs(float_pnl) > 1.0
+            and abs((prev[-1].get("dayPnl") or 0) - float_pnl) <= max(2.0, abs(float_pnl) * 0.01)
+        )
         if last_settle:
-            # 末条结算日志应对应最后一次实际写入的标签：history 已是最新时，末条日志应含 history 末行日期
-            _expect_log = (last["date"] if (last and last["date"] in _ok_lbls) else _exp_lbl)
+            # 末条结算日志应对应最后一次实际写入的标签；休市占位行对应的是上一真实结算行
+            _lbl_row = prev[-1] if _ph_int else last
+            _expect_log = (_lbl_row["date"] if (_lbl_row and (_ph_int or _lbl_row["date"] in _ok_lbls)) else _exp_lbl)
             if _expect_log not in last_settle.get("msg", ""):
                 issues.append(("FAIL", "末条结算日志为『%s』，应含 %s" % (last_settle.get("msg", "")[:40], _expect_log)))
-        if a.get("todayPnl") is not None and abs(a["todayPnl"]) < 1e-9 and abs(float_pnl) > total * 0.001:
+        if _ph_int:
+            issues.append(("WARN", "休市占位行 preClose 未滚动：price-preClose 浮动 %.0f 元系上一结算行 dayPnl，非净值覆盖" % float_pnl))
+        elif a.get("todayPnl") is not None and abs(a["todayPnl"]) < 1e-9 and abs(float_pnl) > total * 0.001:
             issues.append(("FAIL", "todayPnl=0 但持仓当日浮动 %.0f 元 → 净值行被覆盖" % float_pnl))
         if prev_total and abs(prev_total - total) < 1e-6:
             issues.append(("WARN", "前一行 total 与当日完全相等（疑似重复归档）"))
